@@ -35,7 +35,7 @@ HERE = Path(__file__).resolve().parent
 SPEC = HERE / "SPEC_disagreement_type_2026-11-20.md"
 OUT = ROOT / "preregistration_restricted" / "disagreement_type_exploratory"
 TABLE_DIRS = (ROOT / "analysis" / "tables", ROOT / "DEA_paper" / "tables")
-TABLE_SLUG = "supplementary_table_s2_disagreement_type"
+TABLE_SLUG = "exploratory_table_e10_disagreement_type"
 SSC1T005 = ROOT / "analysis" / "sufficient_subset_contrast_exploratory" / "SSC1T005.csv"
 STATUS = "post hoc exploratory, not preregistered; an ad hoc count was seen before the specification"
 
@@ -199,7 +199,7 @@ def write_s20(rows: list[dict]) -> None:
                 cells.append(f"{pct(r['estimate'])} ({pct(r['ci_lower'])} to {pct(r['ci_upper'])}; n = {r['denominator']})")
             label = f"{fam[0].upper()}{fam[1:]}, {POPULATION_LABEL[pop][0].lower()}{POPULATION_LABEL[pop][1:]}"
             body.append([dim, label, str(g("same_of_pairs")["denominator"]), *cells])
-    caption = ("**Supplementary Table S2.** Type of difference between two raters' sets, random baseline (post hoc, "
+    caption = ("**Exploratory Table E10.** Type of difference between two raters' sets, random baseline (post hoc, "
                "exploratory). Each record contributes three pairs per comparison, which are not independent. "
                "Substantive disagreements are pairs in which both raters gave substantive labels and the sets differ. "
                "Sufficient entries are those at least two coders rated Sufficient. 95% CIs are percentile "

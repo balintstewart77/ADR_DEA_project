@@ -1,4 +1,4 @@
-"""Supplementary Table S9: the two binary tags in the random baseline.
+"""Exploratory Table E2: the two binary tags in the random baseline.
 
 (a) Fable 5 against the labelwise coder majority (at least two of three coders), from the Stage B tag diagnostics
     (``analysis/outputs_validation_scratch_stage_b_20260825/tag_diagnostics.csv``; S2T015, S2T016): the four cells,
@@ -7,8 +7,8 @@
 (b) Records by the number of coders who applied each tag, and how many of them Fable 5 tagged. Computed here from the
     Stage A panels. Post hoc: a descriptive count first made ad hoc on 25 November 2026 and scripted on 26 November.
 
-Writes ``analysis/tables/supplementary_table_s9_tag_diagnostics.{md,csv}`` and a copy in ``DEA_paper/tables/``
-(both gitignored). Run from the repository root:  python -m analysis.visualisations.tag_table_s9
+Writes ``analysis/tables/exploratory_table_e2_tag_diagnostics.{md,csv}`` and a copy in ``DEA_paper/tables/``
+(both gitignored). Run from the repository root:  python -m analysis.visualisations.tag_table_e2
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ if str(REPO) not in sys.path:
 from analysis.scratch_coder_stage_a.panels import build_stage_a_data, dimension_panels  # noqa: E402
 
 DIAG = REPO / "analysis/outputs_validation_scratch_stage_b_20260825/tag_diagnostics.csv"
-SLUG = "supplementary_table_s9_tag_diagnostics"
+SLUG = "exploratory_table_e2_tag_diagnostics"
 OUT, PAPER = REPO / "analysis/tables", REPO / "DEA_paper/tables"
 TAGS = ("COVID-19 & Pandemic", "Demographic disparities / equity")
 EXPECTED = {"COVID-19 & Pandemic": (12, 1, 0, 137), "Demographic disparities / equity": (6, 13, 5, 126)}  # S2T016, S2T015
@@ -76,7 +76,7 @@ def main() -> None:
             n = votes[tag][(k, 0)] + votes[tag][(k, 1)]
             body_b.append([tag, str(k), str(n), str(votes[tag][(k, 1)])])
 
-    caption = ("**Supplementary Table S9. The binary tags in the random baseline (n = 150).** (a) Fable 5 against the coder "
+    caption = ("**Exploratory Table E2. The binary tags in the random baseline (n = 150).** (a) Fable 5 against the coder "
                "majority (the tag applied by at least two of three coders). Raw agreement, negative agreement and AC1 credit "
                "agreed absence and are high because few records carry either tag; positive agreement and κ are the more "
                "informative measures. 95% CIs are percentile bootstrap estimates from 2,000 record resamples. (b) Records "
@@ -93,7 +93,7 @@ def main() -> None:
         w.writerows([["panel", *head_b], *(["b", *r] for r in body_b)])
     for suffix in (".md", ".csv"):
         shutil.copy2(OUT / f"{SLUG}{suffix}", PAPER / f"{SLUG}{suffix}")
-    print(f"Supplementary Table S9 written to {OUT.relative_to(REPO)} and copied to {PAPER.relative_to(REPO)}; checks passed")
+    print(f"Exploratory Table E2 written to {OUT.relative_to(REPO)} and copied to {PAPER.relative_to(REPO)}; checks passed")
 
 
 if __name__ == "__main__":

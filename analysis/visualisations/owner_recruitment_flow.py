@@ -1,4 +1,4 @@
-"""Supplementary Figure S1: project-owner recruitment flow (protocol 8.6).
+"""Exploratory Figure E5: project-owner recruitment flow (protocol 8.6).
 
 Stage 1 (extract) reads the hash-pinned final owner export, the frozen owner
 dictionary and the restricted recruitment tables, recomputes every count, checks
@@ -39,8 +39,8 @@ from figure_style import COLOURS  # noqa: E402
 
 from analysis.validation import run_owner_analysis as roa  # noqa: E402
 
-SLUG = "supplementary_figure_s1_owner_recruitment_flow"
-DELIVERABLE = "Supplementary Figure S1"
+SLUG = "exploratory_figure_e5_owner_recruitment_flow"
+DELIVERABLE = "Exploratory Figure E5"
 RESTRICTED = REPO / "preregistration_restricted"
 OUT = RESTRICTED / "owner_responses/analysis/recruitment_flow"
 PAPER_FIGURES = REPO / "DEA_paper/figures"
@@ -294,7 +294,7 @@ def render(data_csv: Path, base: Path) -> dict:
 
 
 CAPTION = (
-    "Supplementary Figure S1. Project-owner recruitment flow. Researchers named on eligible register records were searched for a "
+    "Exploratory Figure E5. Project-owner recruitment flow. Researchers named on eligible register records were searched for a "
     "published professional contact route in greedy marginal-coverage order until 25 were contactable; all 25 were invited, in four "
     "waves from 24 August 2026, each with a fixed set of review assignments. Every assignment came from this sequence; none was "
     "created through the supplementary purposive route, so that route has no column. A review is analytically complete when consent "
