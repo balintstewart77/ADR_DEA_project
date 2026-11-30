@@ -160,7 +160,7 @@ def boxes(owner: dict[str, int], route1: dict[str, int], route2: dict[str, int])
                   f"{route1['baseline']} of {BASELINE} baseline and {route1['hard']} of {HARD} hard-case records ({route1['total']})",
                   f"Route 2: flagged by an owner; {route2['qualifying']} of {route2['owner_reviewed']} reviewed records, {route2['added']} not in route 1",
                   "Stage 1 source-masked, then Stage 2 source-revealed diagnosis of each disagreement;",
-                  "secondary review of a random core plus mandatory records"]},
+                  "secondary review of a random 10% core (20 records) plus 17 mandatory records (37 in all)"]},
     ]
 
 
