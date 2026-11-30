@@ -94,7 +94,7 @@ def draw(data: dict):
         ax.axvline(0, color="#333333", linewidth=0.8, zorder=1)
         ax.axhline(0.5, color="#BDBDBD", linewidth=0.6, zorder=1)
         ax.axhline(1.5, color="#E0E0E0", linewidth=0.5, zorder=1)
-        ax.set_xlim(-0.30, 0.36)
+        ax.set_xlim(-0.30, 0.27)
         ax.xaxis.set_major_locator(FixedLocator([-0.3, -0.2, -0.1, 0, 0.1]))
         ax.xaxis.set_major_formatter(FuncFormatter(p3.minus_tick))
         p3.style_axis(ax)
@@ -105,8 +105,11 @@ def draw(data: dict):
     axes[0].set_yticks(range(len(labels)), labels)
     axes[0].tick_params(axis="y", labelsize=8.5, length=0)
     for ax, dim in zip(axes, DIMENSIONS):
+        # one column header per panel; the values sit beside their rows
+        ax.annotate("Benchmark α", xy=(1.0, 1.0), xycoords="axes fraction", xytext=(-2, 3), textcoords="offset points",
+                    ha="right", va="bottom", fontsize=8, color="0.35", fontweight="bold")
         for y, r in enumerate(data[dim]):
-            ax.annotate(f"coder α {r['alpha_abc']:.2f}", xy=(1.0, y), xycoords=("axes fraction", "data"),
+            ax.annotate(f"{r['alpha_abc']:.2f}", xy=(1.0, y), xycoords=("axes fraction", "data"),
                         xytext=(-2, 0), textcoords="offset points", ha="right", va="center", fontsize=8, color="0.35")
     fig.supxlabel("Least favourable replacement difference (δ$_{\\mathrm{min}}$) with 95% CI", fontsize=9.5)
     return p3.save_figure(fig, FIGURES / SLUG, DELIVERABLE), plotted
