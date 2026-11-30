@@ -179,7 +179,7 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     reviews = sum(record["overall_judgements"]["Public-entry sufficiency"].values())
     # Counts follow DEV-007 (a label Fable 5 had already proposed is not counted as missing); the raw selections are
     # used only for the reconciliation checks below, not shown (30 November 2026).
-    headers = ["Layer or label", "Named missing"]
+    headers = ["Dimension or label", "Named missing"]
     body = [["Records with at least one label named"]]
     raw_any = record.get("_raw_any_records")
     for layer in ("Research Domains", "Analytical Purposes", "Tags"):
@@ -187,7 +187,7 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         body.append(row); flat.append(["S1b", "records"] + row)
     if raw_any is None or raw_any < m["records with any missing label"]:
         raise RuntimeError("S1b raw any-layer count missing or below the DEV-007 count")
-    row = ["Any layer", pct(m["records with any missing label"], reviews)]
+    row = ["Any dimension", pct(m["records with any missing label"], reviews)]
     body.append(row); flat.append(["S1b", "records"] + row)
     body.append(["Times each label was named"])
     names = sorted(set(m["raw: labels selected"]) | set(m["labels named missing"]),
