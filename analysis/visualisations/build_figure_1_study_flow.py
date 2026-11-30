@@ -140,7 +140,7 @@ def boxes(owner: dict[str, int], route1: dict[str, int], route2: dict[str, int])
          "body": ["Greedy-coverage sequence", "of named researchers;",
                   f"{owner['invited']} invited in {WORDS.get(owner['waves'], owner['waves'])} waves,",
                   f"{owner['records_offered']} records offered"]},
-        {"id": "coding", "x": SPAN12, "y": 3.52, "h": 1.10, "title": f"Blinded scratch coding of the same {sampled} records",
+        {"id": "coding", "x": SPAN12, "y": 3.52, "h": 1.10, "title": f"Blinded coding of the same {sampled} records",
          "body": [f"{WORDS[CODERS].capitalize()} trained coders, title and datasets used only,",
                   "blind to model output, other coders and sample stratum;",
                   f"{CODERS * sampled} coder classifications, none excluded;",
