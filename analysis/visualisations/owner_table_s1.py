@@ -225,7 +225,7 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     # Combined Supplementary Table S1 (30 November 2026): one row per label, proposed verdicts beside the DEV-007
     # missing-label counts. The separate S1a and S1b panels above are kept only as checks and are not written.
     missing = record["missing_labels"]["labels named missing"]
-    headers = ["Label", "Records where proposed (owner verdicts)", "Judged to fit, n (%)", "Records where named as missing"]
+    headers = ["Label", "Proposed by Fable 5, n", "Judged to fit by owner, n (%)", "Named as missing by owner, n"]
     body, comb_flat = [], []
     for raw, layer in list(LAYERS.items()) + [("Tags", "Tags")]:
         verdicts = {k.split(": ", 1)[1]: v for k, v in record["label_verdicts_by_label"].items() if k.startswith(raw + ":")}
