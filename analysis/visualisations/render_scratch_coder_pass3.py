@@ -411,8 +411,10 @@ def render_figure2(rows: list[dict], base: Path):
     sums = []; checks = []
     for i, construct in enumerate(("Register-entry information", "Taxonomy fit")):
         data, panel_sums = rating_data(rows, construct, "baseline")
+        # Displayed panel title; the data key stays "Register-entry information" (renamed for the paper, 30 November 2026)
+        title = {"Register-entry information": "Evidence sufficiency"}.get(construct, construct)
         result = rating_bars.draw_rating_panel(title_axes[i], key_axes[i], bar_axes[i], data, RATING_PALETTES[construct],
-                                               HATCHED_CATEGORIES, construct, show_key=True, show_xlabels=i == 1)
+                                               HATCHED_CATEGORIES, title, show_key=True, show_xlabels=i == 1)
         sums.extend(panel_sums); checks.append(rating_check(construct, result))
     render = save_figure(fig, base, "Figure 2", tight=False)
     status = "PASS" if all(c["status"] == "PASS" for c in checks) else "FAIL"

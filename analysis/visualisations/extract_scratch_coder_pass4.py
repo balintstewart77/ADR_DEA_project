@@ -72,7 +72,7 @@ SLUGS = {
 }
 TITLES = {
     "Figure 2": "Replacement-panel design and reliability in the random baseline",
-    "Figure 4": "Register-entry information and taxonomy fit: ratings by each coder and by the majority of coders",
+    "Figure 4": "Evidence sufficiency and taxonomy fit: ratings by each coder and by the majority of coders",
     "Figure 3": "Label application by Fable 5 and the three independent coders",
     "Exploratory Figure E1": "Replacing a human coder with Fable 5 in a non-representative hard-case sample (diagnostic)",
     "Exploratory Figure E2": "Coder ratings in the hard-case sample, and coder confidence in both samples",
