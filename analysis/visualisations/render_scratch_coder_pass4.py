@@ -119,7 +119,7 @@ def matching_components(rows: list[dict], dimensions: tuple[str, ...]) -> dict[s
 SCHEMATIC_HEIGHT = 2.10  # inches; Figure 2a (P4.39; widened to separate a and b, for the coder IDs (P4.40), then again)
 SCHEMATIC_IDS = {"A": "C01", "B": "C02", "C": "C03", "L": "Fable 5"}  # notation letter -> name used in the text (P4.40)
 SCHEMATIC_PANELS = (
-    ("All-human panel", "ABC", r"α$_{\mathrm{ABC}}$"),
+    ("Coder panel", "ABC", r"α$_{\mathrm{ABC}}$"),
     ("Fable 5 replaces A", "LBC", r"δ$_{\mathrm{A}}$ = α$_{\mathrm{LBC}}$ − α$_{\mathrm{ABC}}$"),
     ("Fable 5 replaces B", "ALC", r"δ$_{\mathrm{B}}$ = α$_{\mathrm{ALC}}$ − α$_{\mathrm{ABC}}$"),
     ("Fable 5 replaces C", "ABL", r"δ$_{\mathrm{C}}$ = α$_{\mathrm{ABL}}$ − α$_{\mathrm{ABC}}$"),
@@ -127,7 +127,7 @@ SCHEMATIC_PANELS = (
 
 
 def draw_replacement_schematic(ax) -> None:
-    """Figure 2a: the all-human panel and the three replacement panels, in inches from the top of the strip."""
+    """Figure 2a: the coder panel and the three replacement panels, in inches from the top of the strip."""
     from matplotlib.patches import Circle
     width = p3.FIGURE_WIDTH
     ax.set_xlim(0, width); ax.set_ylim(SCHEMATIC_HEIGHT, 0); ax.axis("off")
@@ -199,7 +199,7 @@ def tighten_delta_axes(axes, rows: list[dict]) -> None:
 def label_replacement_axes(axes, alpha_label: str) -> None:
     """x-axis labels on the lower row of a replacement figure, which shares each column's scale (P4.41-P4.42)."""
     axes[-1][0].set_xlabel(alpha_label)
-    axes[-1][1].set_xlabel("δ = replacement α − all-human α")
+    axes[-1][1].set_xlabel("δ = replacement α − coder-panel α")
 
 
 def render_s1(rows: list[dict], base: Path):
