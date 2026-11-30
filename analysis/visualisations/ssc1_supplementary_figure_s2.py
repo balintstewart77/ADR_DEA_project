@@ -1,4 +1,4 @@
-"""Exploratory Figure E7: register-sufficient subset minus full random baseline (post hoc; SSC1). Pass-4 log P4.32; Exploratory Figure E7 from P4.37.
+"""Supplementary Figure S2: register-sufficient subset minus full random baseline (post hoc; SSC1). Pass-4 log P4.32; renumbered Supplementary Figure S2 on 30 November 2026 (figures over tables).
 
 Reads SSC1T002 from ``analysis/sufficient_subset_contrast_exploratory/`` (branch
 ``analysis/sufficient-subset-contrast``), checked against the hash in that analysis's run metadata, and draws,
@@ -6,12 +6,12 @@ for Research Domains and Analytical Purposes, the strict-minus-full contrast for
 with its 95% percentile interval. Row labels carry the full-baseline and subset point estimates. Display
 rounding only; no estimation.
 
-Writes ``analysis/figures/exploratory_figure_e7_sufficient_subset_contrast.{svg,png}``, figure data and metadata in
-``analysis/figure_data/``, a Exploratory Figure E7 section in ``analysis/figures/draft_captions_pass4.md`` (after Figure 4),
+Writes ``analysis/figures/supplementary_figure_s2_sufficient_subset_contrast.{svg,png}``, figure data and metadata in
+``analysis/figure_data/``, a Supplementary Figure S2 section in ``analysis/figures/draft_captions_pass4.md`` (after Figure 4),
 and copies of the image files in ``DEA_paper/figures/``. The pass-4 renderer rewrites the captions file, so run
 this after it.
 
-Run from the repository root:  python -m analysis.visualisations.ssc1_exploratory_figure_e7
+Run from the repository root:  python -m analysis.visualisations.ssc1_supplementary_figure_s2
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter  # noqa: E402
 from figure_style import COLOURS  # noqa: E402
 
 SSC = REPO / "analysis/sufficient_subset_contrast_exploratory"
-SLUG = "exploratory_figure_e7_sufficient_subset_contrast"
+SLUG = "supplementary_figure_s2_sufficient_subset_contrast"
 FIGURES = REPO / "analysis/figures"
 FIGURE_DATA = REPO / "analysis/figure_data"
 PAPER = REPO / "DEA_paper/figures"
@@ -52,7 +52,7 @@ CAPTION_BULLETS = [
     "nested in the baseline and is the 92 records at least two coders rated Sufficient (Figure 4) [SSC1T002 cells].",
     "Rows: α for the all-human panel (ABC) and the three replacement differences δₐ, δᵦ and δ꜀ with δₘᵢₙ, defined as in "
     "Figure 2. The two numbers beside each row label are the full-baseline and subset point estimates. The replacement "
-    "panels’ α (LBC, ALC, ABL) and all 16 contrasts are in Supplementary Table S2 [SSC1T002 point cells].",
+    "panels’ α (LBC, ALC, ABL) and all 16 contrasts are in Exploratory Table E14a [SSC1T002 point cells].",
     "Each point is the difference on the observed data. For the CI, the 150 baseline records were resampled with "
     "replacement 10,000 times (seed 20261113); in each resample every statistic was computed on all drawn records and on "
     "the drawn records in the subset, and the subset-minus-full difference taken, so the overlap between subset and "
@@ -126,14 +126,14 @@ def draw(chosen: dict) -> tuple[dict, list[dict]]:
     axes[0].text(-0.012, 1.03, "Full baseline → subset", transform=axes[0].transAxes, ha="right", va="bottom",
                  fontsize=8.5, color="0.25")
     axes[-1].set_xlabel("Change from full baseline (n = 150) to register-sufficient subset (n = 92),\nwith 95% CI")
-    return p3.save_figure(fig, FIGURES / SLUG, "Exploratory Figure E7"), plotted
+    return p3.save_figure(fig, FIGURES / SLUG, "Supplementary Figure S2"), plotted
 
 
 def update_captions(bullets: list[str]) -> None:
     text = CAPTIONS.read_text(encoding="utf-8")
-    section = "\n".join(["## Exploratory Figure E7", "", f"**Exploratory Figure E7. {TITLE}.**", "", "Legend content checklist:", "",
+    section = "\n".join(["## Supplementary Figure S2", "", f"**Supplementary Figure S2. {TITLE}.**", "", "Legend content checklist:", "",
                          *(f"- {b}" for b in bullets), "", ""])
-    text = re.sub(r"## Exploratory Figure E7\n.*?(?=\n## )\n", "", text, flags=re.S)
+    text = re.sub(r"## Supplementary Figure S2\n.*?(?=\n## )\n", "", text, flags=re.S)
     marker = "## Figure 3 source table\n"
     if text.count(marker) != 1:
         raise SystemExit("draft_captions_pass4.md: expected exactly one Figure 3 source table section")
@@ -145,10 +145,10 @@ def main() -> None:
     chosen = select(committed_rows(metadata))
     metrics, plotted = draw(chosen)
     rendered = metrics["rendered_text"]
-    banned = p3.banned_check_text(rendered + CAPTION_BULLETS + [TITLE], "Exploratory Figure E7")
+    banned = p3.banned_check_text(rendered + CAPTION_BULLETS + [TITLE], "Supplementary Figure S2")
     ascii_minus = [t for t in rendered + CAPTION_BULLETS if re.search(r"(?<![A-Za-z0-9])-(?=\d)", t)]
     if banned or ascii_minus or metrics["font_status"] != "PASS" or metrics["edge_status"] != "PASS":
-        raise SystemExit(f"Exploratory Figure E7 checks failed: banned={banned} minus={ascii_minus} font={metrics['font_status']} "
+        raise SystemExit(f"Supplementary Figure S2 checks failed: banned={banned} minus={ascii_minus} font={metrics['font_status']} "
                          f"edges={metrics['edge_failures']}")
     for p in plotted:  # display check: every row label's values match SSC1T002 to two decimals
         r = chosen[(p["dimension"], p["quantity"])]
@@ -163,7 +163,7 @@ def main() -> None:
         writer.writerow(columns)
         writer.writerows([chosen[(d, q)][c] for c in columns] for d in DIMENSIONS for q in QUANTITIES)
     (FIGURE_DATA / f"{SLUG}_metadata.json").write_text(json.dumps({
-        "deliverable": "Exploratory Figure E7", "decision_log": "pass-4 P4.32, P4.34 and P4.37 (16 November 2026)",
+        "deliverable": "Supplementary Figure S2", "decision_log": "pass-4 P4.32, P4.34 and P4.37 (16 November 2026)",
         "input": {"path": "analysis/sufficient_subset_contrast_exploratory/SSC1T002.csv",
                   "sha256_in_run_metadata": metadata["outputs"]["SSC1T002.csv"]},
         "builder_sha256": hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
@@ -177,7 +177,7 @@ def main() -> None:
     PAPER.mkdir(parents=True, exist_ok=True)
     for suffix in (".png", ".svg"):
         shutil.copy2(FIGURES / f"{SLUG}{suffix}", PAPER / f"{SLUG}{suffix}")
-    print(f"Exploratory Figure E7 written to {FIGURES.relative_to(REPO)} and copied to {PAPER.relative_to(REPO)}; "
+    print(f"Supplementary Figure S2 written to {FIGURES.relative_to(REPO)} and copied to {PAPER.relative_to(REPO)}; "
           f"minimum {metrics['minimum_effective_pt']:.2f} pt; checks passed")
 
 

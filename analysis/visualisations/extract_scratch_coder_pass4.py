@@ -53,8 +53,8 @@ FIELDNAMES = [
     "derivation_id", "derivation_operands", "row_group", "display_percent",
 ]
 ORDER = (
-    "Figure 2", "Figure 3", "Figure 4",  # Figure 1 (study flow) and Exploratory Figure E7 (subset contrast) are built separately (P4.34, P4.37, P4.80)
-    "Exploratory Figure E1", "Exploratory Figure E2", "Supplementary Figure S1", "Exploratory Figure E3",
+    "Figure 2", "Figure 3", "Figure 4",  # Figure 1 (study flow) and Supplementary Figure S2 (subset contrast) are built separately (P4.34, P4.37, P4.80)
+    "Exploratory Figure E1", "Exploratory Figure E2", "Supplementary Figure S3", "Exploratory Figure E3",
     "Figure 3 source table", "Exploratory Table E9", "Exploratory Table E7",
 )
 SLUGS = {
@@ -64,7 +64,7 @@ SLUGS = {
     "Figure 3": "figure_3_label_application_by_coder",
     "Exploratory Figure E1": "exploratory_figure_e1_baseline_vs_hardcase",
     "Exploratory Figure E2": "exploratory_figure_e2_hardcase_ratings_confidence",
-    "Supplementary Figure S1": "supplementary_figure_s1_tag_replacement_baseline",
+    "Supplementary Figure S3": "supplementary_figure_s3_tag_replacement_baseline",
     "Exploratory Figure E3": "exploratory_figure_e3_repeatability_cross_model",
     "Figure 3 source table": "figure_3_label_application_by_coder_source",
     "Exploratory Table E9": "exploratory_table_e9_cardinality_abstention",
@@ -76,7 +76,7 @@ TITLES = {
     "Figure 3": "Label application by Fable 5 and the three independent coders",
     "Exploratory Figure E1": "Replacing a human coder with Fable 5 in a non-representative hard-case sample (diagnostic)",
     "Exploratory Figure E2": "Coder ratings in the hard-case sample, and coder confidence in both samples",
-    "Supplementary Figure S1": "Binary-tag replacement agreement in the random baseline",
+    "Supplementary Figure S3": "Binary-tag replacement agreement in the random baseline",
     "Exploratory Figure E3": "Same-model repeatability and cross-model agreement (descriptive analyses)",
     "Figure 3 source table": "Label application counts by each coder and Fable 5, random baseline (source data for Figure 3)",
     "Exploratory Table E9": "Label-set cardinality and use of Unclear by rater, random baseline",
@@ -88,7 +88,7 @@ PASS3_SOURCES = {
     "Figure 4": "figure_2_coder_ratings_baseline.csv",
     "Exploratory Figure E1": "exploratory_figure_e1_baseline_vs_hardcase.csv",
     "Exploratory Figure E2": "exploratory_figure_e2_hardcase_ratings_confidence.csv",
-    "Supplementary Figure S1": "figure_1_panel_agreement_replacement.csv",
+    "Supplementary Figure S3": "figure_1_panel_agreement_replacement.csv",
 }
 PASS3_LABEL_COUNTS = "figure_4_label_application.csv"
 # Pass-3 figure-data files that pass 4 supersedes or rewrites.  Table data stay in place.
@@ -98,8 +98,8 @@ PASS3_SUPERSEDED = (
     "exploratory_figure_e2_hardcase_ratings_confidence", "exploratory_figure_e4_disagreement_composition",
 )
 CARRIED_TABLES = {
-    "Table 1": "supplementary_table_s1a_kappa_domains", "Table 2": "supplementary_table_s1c_kappa_purposes",
-    "Table 3": "supplementary_table_s1b_majority_domains", "Table 4": "supplementary_table_s1d_majority_purposes",
+    "Table 1": "exploratory_table_e16a_kappa_domains", "Table 2": "exploratory_table_e16b_kappa_purposes",
+    "Table 3": "exploratory_table_e16c_majority_domains", "Table 4": "exploratory_table_e16d_majority_purposes",
     "Exploratory Table E1a": "exploratory_table_e1a_register_information",
     "Exploratory Table E1b": "exploratory_table_e1b_taxonomy_fit_majority",
     "Exploratory Table E1c": "exploratory_table_e1c_agreed_labels",
@@ -159,14 +159,15 @@ LEGACY_FILES = {
     "exploratory_table_e1a_register_information": "supplementary_table_s1a_register_information",
     "exploratory_table_e1b_taxonomy_fit_majority": "supplementary_table_s1b_taxonomy_fit",
     "exploratory_table_e1c_agreed_labels": "supplementary_table_s1c_agreed_labels",
-    "supplementary_table_s1a_kappa_domains": "table_1_agreement_domains",
-    "supplementary_table_s1c_kappa_purposes": "table_2_agreement_purposes",
-    "supplementary_table_s1b_majority_domains": "table_3_agreement_with_majority_domains",
-    "supplementary_table_s1d_majority_purposes": "table_4_agreement_with_majority_purposes",
+    "exploratory_table_e16a_kappa_domains": "table_1_agreement_domains",
+    "exploratory_table_e16b_kappa_purposes": "table_2_agreement_purposes",
+    "exploratory_table_e16c_majority_domains": "table_3_agreement_with_majority_domains",
+    "exploratory_table_e16d_majority_purposes": "table_4_agreement_with_majority_purposes",
 }
-LEGACY_LABELS = {"Exploratory Figure E5": "Exploratory Figure E1", "Exploratory Figure E6": "Exploratory Figure E2",
-                 "Exploratory Table E12": "Exploratory Table E1a", "Exploratory Table E12": "Exploratory Table E1b",
-                 "Exploratory Table E12": "Exploratory Table E1c"}
+# Keys are pass-3 caption labels; they must not be renumbered.
+LEGACY_LABELS = {"Supplementary Figure S1": "Exploratory Figure E1", "Supplementary Figure S2": "Exploratory Figure E2",
+                 "Supplementary Table S1a": "Exploratory Table E1a", "Supplementary Table S1b": "Exploratory Table E1b",
+                 "Supplementary Table S1c": "Exploratory Table E1c"}
 
 
 def legacy_name(name: str) -> str:
@@ -545,9 +546,9 @@ def captions(old: dict[str, list[str]], placement: dict, lac2: list[dict], compo
         "The annotation beside δₘᵢₙ identifies δᵦ as the component whose point estimate equals δₘᵢₙ in both dimensions. The δₘᵢₙ CI is estimated separately and can differ from δᵦ’s interval [S3T001/S3T002 point-estimate and interval cells].",
         "Analytical Purposes δₘᵢₙ upper=-0.002141124278556386 (display −0.002); the CI excludes zero [S3T002 interval cell].",
         "95% CIs are percentile bootstrap estimates from 2,000 record resamples [S3T001/S3T002 interval cells; bootstrap_replicates.csv].",
-        "The preregistered sensitivity analysis on the register-sufficient subset (n=92) is shown in Exploratory Figure E7, as the change from this baseline; Figure 4 shows the ratings that define the subset [S3T011/S3T012; Supplementary Table S2].",
-        "The α axis is 0.15–0.75 and the δ axis −0.15 to +0.15, narrower than the 0–1 and −0.45 to +0.45 scales used in Supplementary Figure S1 [S3T001, S3T002 interval cells; P4.47].",
-        "Research Domains and Analytical Purposes only; the two binary tags are shown in Supplementary Figure S1.",
+        "The preregistered sensitivity analysis on the register-sufficient subset (n=92) is shown in Supplementary Figure S2, as the change from this baseline; Figure 4 shows the ratings that define the subset [S3T011/S3T012; Exploratory Table E14a].",
+        "The α axis is 0.15–0.75 and the δ axis −0.15 to +0.15, narrower than the 0–1 and −0.45 to +0.45 scales used in Supplementary Figure S3 [S3T001, S3T002 interval cells; P4.47].",
+        "Research Domains and Analytical Purposes only; the two binary tags are shown in Supplementary Figure S3.",
     ]
     bullets["Figure 4"] = [  # pass-3 Figure 2 caption keys below keep their pass-3 names
         old["Figure 2"][0],
@@ -555,7 +556,7 @@ def captions(old: dict[str, list[str]], placement: dict, lac2: list[dict], compo
         "Cannot assess from register entry is distinct from No Fit: coders were instructed to choose it when the entry was too limited to judge fit, and not to choose Partial Fit or No Fit solely because the entry lacked information [RED-036 field note for sc_taxonomy_fit].",
         "Coder bars show each coder’s own distribution; the Majority of coders bar is derived from them and is set apart by a gap [S8T001/S8T003/S9T001/S9T003 cells].",
         old["Figure 2"][2],
-        "Exploratory Figure E7’s register-sufficient subset is the 92 records with a Sufficient majority. The broad subset is 148 records and is not obtained by adding the Sufficient and Partially sufficient majority counts [S8T003/S8T005 count cells].",
+        "Supplementary Figure S2’s register-sufficient subset is the 92 records with a Sufficient majority. The broad subset is 148 records and is not obtained by adding the Sufficient and Partially sufficient majority counts [S8T003/S8T005 count cells].",
         old["Figure 2"][4],
         old["Figure 2"][5],
     ]
@@ -572,7 +573,7 @@ def captions(old: dict[str, list[str]], placement: dict, lac2: list[dict], compo
     ]
     bullets["Exploratory Figure E1"] = list(old["Exploratory Figure E1"])
     bullets["Exploratory Figure E2"] = carried_renumbered(old["Exploratory Figure E2"])
-    bullets["Supplementary Figure S1"] = [
+    bullets["Supplementary Figure S3"] = [
         "Random baseline, n=150 records in every panel. The coder majority applied Demographic disparities / equity to 11 records and COVID-19 & Pandemic to 12, displayed beside each tag. With so few positive records the estimates are unstable and interpretation is limited [S2T001/S2T002 denominator and label-count cells].",
         "Krippendorff’s α with nominal distance. ABC is the all-human panel (C01, C02, C03); LBC, ALC and ABL replace C01, C02 and C03 respectively with Fable 5. δₐ = LBC − ABC, δᵦ = ALC − ABC, δ꜀ = ABL − ABC; δₘᵢₙ, the least favourable of the three, sits level with ABC [S2T001/S2T002 row cells].",
         "The annotation beside δₘᵢₙ identifies the component whose point estimate equals δₘᵢₙ: δᵦ for Demographic disparities / equity and δₐ for COVID-19 & Pandemic. The δₘᵢₙ CI is estimated separately and can differ from that component’s interval [S2T001/S2T002 point-estimate and interval cells].",
@@ -627,8 +628,8 @@ def main() -> None:
     data_dir = args.data_dir.resolve()
 
     old = {deliverable: read_csv(pass3_path(data_dir, name)) for deliverable, name in PASS3_SOURCES.items()}
-    old["Supplementary Figure S1"] = [row for row in old["Supplementary Figure S1"] if row["dimension"] in TAGS]
-    # P4.33: the replacement figure (Figure 2 from P4.34) shows the random baseline only; the subset is in Exploratory Figure E7 (P4.37).
+    old["Supplementary Figure S3"] = [row for row in old["Supplementary Figure S3"] if row["dimension"] in TAGS]
+    # P4.33: the replacement figure (Figure 2 from P4.34) shows the random baseline only; the subset is in Supplementary Figure S2 (P4.37).
     old["Figure 2"] = [row for row in old["Figure 2"] if row["population"] == "baseline"]
     label_counts = read_csv(pass3_path(data_dir, PASS3_LABEL_COUNTS))
     caption_source = PASS3_CAPTIONS_ARCHIVED if PASS3_CAPTIONS_ARCHIVED.is_file() else PASS3_CAPTIONS

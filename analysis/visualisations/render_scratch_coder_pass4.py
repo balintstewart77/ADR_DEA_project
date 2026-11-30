@@ -61,9 +61,9 @@ PRE_EXISTING_FIGURES = {
 }
 # Figures built by their own scripts (P4.32, P4.34), allowed among the active files, and the caption sections
 # those scripts write, kept in place when this renderer rewrites the captions file (heading -> the section it precedes).
-EXTERNAL_FIGURES = {"1": ("figure_1_study_flow",)}  # Exploratory Figure E7 is outside the figure_N stems (P4.80)
+EXTERNAL_FIGURES = {"1": ("figure_1_study_flow",)}  # Supplementary Figure S2 is outside the figure_N stems (P4.80)
 EXTERNAL_CAPTIONS = {"Figure 1": "Figure 2", "Exploratory Figure E6": "Figure 3 source table",
-                     "Exploratory Figure E7": "Figure 3 source table"}
+                     "Supplementary Figure S2": "Figure 3 source table"}
 HYPHEN_BEFORE_DIGIT = re.compile(r"(?<!COVID)(?<!GPT)-(?=\d)")
 
 
@@ -153,7 +153,7 @@ def draw_replacement_schematic(ax) -> None:
 
 
 def render_replacement(rows: list[dict], base: Path):
-    """Figure 2 (P4.34): random baseline only (P4.33); the register-sufficient subset is drawn in Exploratory Figure E7 (P4.37)."""
+    """Figure 2 (P4.34): random baseline only (P4.33); the register-sufficient subset is drawn in Supplementary Figure S2 (P4.37)."""
     populations = ("baseline",)
     if {r["population"] for r in rows} != set(populations):
         raise RuntimeError(f"Figure 2 data hold populations other than the baseline: {sorted({r['population'] for r in rows})}")
@@ -221,7 +221,7 @@ def render_s1(rows: list[dict], base: Path):
 def render_s3(rows: list[dict], base: Path):
     components = matching_components(rows, TAGS)
     if components != {"Demographic disparities / equity": "delta_B", "COVID-19 & Pandemic": "delta_A"}:
-        raise RuntimeError(f"Supplementary Figure S1 annotation mapping differs from pass-3 rendering: {components}")
+        raise RuntimeError(f"Supplementary Figure S3 annotation mapping differs from pass-3 rendering: {components}")
     fig, axes, positions, delta = p3.replacement_figure(rows, TAGS, ("baseline",), (0.0, 1.0), 3.75, True)
     label_replacement_axes(axes, "Krippendorff’s α (nominal distance)")  # P4.42
     counts = {}
@@ -236,7 +236,7 @@ def render_s3(rows: list[dict], base: Path):
         ax.annotate(f"Coder majority positive:\n{count} of {denominator} records", xy=(1, 0), xycoords=ax.yaxis.label,
                     xytext=(0, -4), textcoords="offset points", ha="right", va="top", fontsize=8.0, color="#333333",
                     multialignment="right")
-    render = save_figure(fig, base, "Supplementary Figure S1")
+    render = save_figure(fig, base, "Supplementary Figure S3")
     return render, {"status": "PASS", "key_entries": [], "encodings_present": ["baseline filled"], "row_positions": positions,
                     "delta_min_rows": delta, "annotation_components": components, "displayed_counts": counts}
 
@@ -258,14 +258,14 @@ def save_figure(fig, base: Path, name: str, **kwargs) -> dict:
 
 def row_alignment(keys: dict) -> dict:
     expected = {"alpha ABC": 0, "alpha LBC": 1, "alpha ALC": 2, "alpha ABL": 3, "delta_min": 0, "delta_A": 1, "delta_B": 2, "delta_C": 3}
-    failures = [{"deliverable": deliverable, **row} for deliverable in ("Figure 2", "Exploratory Figure E1", "Supplementary Figure S1")
+    failures = [{"deliverable": deliverable, **row} for deliverable in ("Figure 2", "Exploratory Figure E1", "Supplementary Figure S3")
                 for row in keys[deliverable]["row_positions"] if row["y"] != expected[row["quantity"]]]
     return {"status": "PASS" if not failures else "FAIL", "failures": failures, "mapping": expected}
 
 
 def delta_annotation_check(datasets: dict, keys: dict) -> dict:
     checks = []
-    for deliverable in ("Figure 2", "Supplementary Figure S1"):
+    for deliverable in ("Figure 2", "Supplementary Figure S3"):
         rows = datasets[deliverable]
         for dimension, component in keys[deliverable]["annotation_components"].items():
             for population in sorted({r["population"] for r in rows if r["dimension"] == dimension}):
@@ -718,7 +718,7 @@ def main() -> None:
     # Carried-forward pass-3 renderers are called unchanged; the text-overlap check covers the figures laid out in pass 4.
     renderers = (("Figure 2", render_replacement), ("Figure 4", p3.render_figure2), ("Figure 3", render_figure3),
                  ("Exploratory Figure E1", render_s1), ("Exploratory Figure E2", p3.render_s2),
-                 ("Supplementary Figure S1", render_s3), ("Exploratory Figure E3", render_s4))
+                 ("Supplementary Figure S3", render_s3), ("Exploratory Figure E3", render_s4))
     for deliverable, function in renderers:
         result = function(datasets[deliverable], figure_dir / manifest["entries"][deliverable]["slug"])
         rendering[deliverable], keys[deliverable] = result[0], result[1]
