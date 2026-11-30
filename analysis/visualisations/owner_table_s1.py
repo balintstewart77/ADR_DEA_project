@@ -1,6 +1,6 @@
 """Supplementary Table S1: project-owner verdicts (protocol 8.6), plus the counts §3.9 cites.
 
-Supplementary Table S1 combines the label verdicts and the missing labels, one row per label (in the paper); the tag-status, basis-visible and
+Panels: S1a label verdicts, S1b missing labels (in the paper); the tag-status, basis-visible and
 overall-judgement panels are written separately as Exploratory Tables E18a-E18c (not in the paper).
 
 Re-runs ``run_owner_analysis`` into a temporary folder and requires its JSON to equal
@@ -221,36 +221,6 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         row = [issue, str(count)]
         body.append(row); flat.append(["E18c", "Taxonomy issue type"] + row)
     panels.append(("Exploratory Table E18c. Owners' overall judgements", headers, body))
-
-    # Combined Supplementary Table S1 (30 November 2026): one row per label, proposed verdicts beside the DEV-007
-    # missing-label counts. The separate S1a and S1b panels above are kept only as checks and are not written.
-    missing = record["missing_labels"]["labels named missing"]
-    headers = ["Label", "Proposed by Fable 5, n", "Judged to fit by owner, n (%)", "Named as missing by owner, n"]
-    body, comb_flat = [], []
-    for raw, layer in list(LAYERS.items()) + [("Tags", "Tags")]:
-        verdicts = {k.split(": ", 1)[1]: v for k, v in record["label_verdicts_by_label"].items() if k.startswith(raw + ":")}
-        miss = {TAGS.get(k.split(": ", 1)[1], k.split(": ", 1)[1]): v for k, v in missing.items() if k.startswith(layer + ":")}
-        names = sorted(set(verdicts) | set(miss), key=lambda n: (-sum(verdicts.get(n, {}).values()), -miss.get(n, 0), n))
-        if not names:
-            continue
-        body.append([layer])
-        for name in names:
-            c = verdicts.get(name)
-            n = sum(c.values()) if c else 0
-            row = [name, str(n) if c else "–", pct(c.get("Fits", 0), n) if c else "–", str(miss.get(name, 0))]
-            body.append(row); comb_flat.append(["S1", layer] + row)
-        if raw in record["label_verdicts_by_layer"]:
-            c = record["label_verdicts_by_layer"][raw]; n = sum(c.values())
-            if n != sum(sum(v.values()) for v in verdicts.values()):
-                raise RuntimeError(f"S1 {layer} verdict rows do not sum to the layer total")
-            row = [f"All {layer}", str(n), pct(c.get("Fits", 0), n), str(sum(miss.values()))]
-            body.append(row); comb_flat.append(["S1", layer] + row)
-    if sum(int(r[-1]) for r in comb_flat if not r[2].startswith("All ")) != sum(missing.values()):
-        raise RuntimeError("S1 missing-label rows do not sum to the DEV-007 total")
-    panels = [(title, h, b) for title, h, b in panels if not title.startswith("Supplementary Table S1")]
-    panels.insert(0, ("Supplementary Table S1. Owner verdicts on the labels Fable 5 proposed, and labels owners named as missing",
-                      headers, body))
-    flat = comb_flat + [row for row in flat if not row[0].startswith("S1")]
     return panels, flat
 
 
