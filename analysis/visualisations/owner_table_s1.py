@@ -177,14 +177,17 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     # S1b: missing labels
     m = record["missing_labels"]
     reviews = sum(record["overall_judgements"]["Public-entry sufficiency"].values())
-    headers = ["Layer or label", "Named missing (DEV-007)", "Selected as missing, including labels already proposed"]
+    # Counts follow DEV-007 (a label Fable 5 had already proposed is not counted as missing); the raw selections are
+    # used only for the reconciliation checks below, not shown (30 November 2026).
+    headers = ["Layer or label", "Named missing"]
     body = [["Records with at least one label named"]]
     raw_any = record.get("_raw_any_records")
     for layer in ("Research Domains", "Analytical Purposes", "Tags"):
-        row = [layer if layer != "Tags" else "Tags", pct(m["reviews naming a missing label, by layer"].get(layer, 0), reviews),
-               pct(m["raw: reviews selecting any label, by layer"].get(layer, 0), reviews)]
+        row = [layer if layer != "Tags" else "Tags", pct(m["reviews naming a missing label, by layer"].get(layer, 0), reviews)]
         body.append(row); flat.append(["S1b", "records"] + row)
-    row = ["Any layer", pct(m["records with any missing label"], reviews), pct(raw_any, reviews)]
+    if raw_any is None or raw_any < m["records with any missing label"]:
+        raise RuntimeError("S1b raw any-layer count missing or below the DEV-007 count")
+    row = ["Any layer", pct(m["records with any missing label"], reviews)]
     body.append(row); flat.append(["S1b", "records"] + row)
     body.append(["Times each label was named"])
     names = sorted(set(m["raw: labels selected"]) | set(m["labels named missing"]),
@@ -192,7 +195,9 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     for key in names:
         layer, label = key.split(": ", 1)
         label = TAGS.get(label, label)
-        row = [f"{layer}: {label}", str(m["labels named missing"].get(key, 0)), str(m["raw: labels selected"].get(key, 0))]
+        if not m["labels named missing"].get(key, 0):
+            continue
+        row = [f"{layer}: {label}", str(m["labels named missing"][key])]
         body.append(row); flat.append(["S1b", "labels"] + row)
     if sum(m["raw: labels selected"].values()) - sum(m["labels named missing"].values()) != m["already-proposed selections excluded"]:
         raise RuntimeError("S1b raw and DEV-007 label counts do not reconcile")
