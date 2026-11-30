@@ -1,7 +1,7 @@
 """Supplementary Table S2: project-owner verdicts (protocol 8.6), plus the counts §3.9 cites.
 
-Panels: S2a label verdicts, S2b basis visible, S2c missing labels (in the paper); the tag-status and
-overall-judgement panels are written separately as Exploratory Tables E18a and E18b (not in the paper).
+Panels: S2a label verdicts, S2b missing labels (in the paper); the tag-status, basis-visible and
+overall-judgement panels are written separately as Exploratory Tables E18a-E18c (not in the paper).
 
 Re-runs ``run_owner_analysis`` into a temporary folder and requires its JSON to equal
 the analysis record (``owner_results_provisional.json``), so the record is shown to
@@ -163,7 +163,7 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         raise RuntimeError("E18a sensitivity changes differ from the DEV-007 count")
     panels.append(("Exploratory Table E18a. Owner answers on whether each proposed tag status is correct", headers, body))
 
-    # S2b: basis visible
+    # E18b: basis visible
     options = ("Clearly visible", "Partly visible", "Not visible", "Unsure")
     headers = ["Proposed label or tag", "Judgements"] + [f"{o}, n (%)" for o in options]
     body = []
@@ -171,10 +171,10 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         name = LAYERS.get(key) or tag_name(key.removeprefix("Tag: "))
         n = sum(counts.values())
         row = [name, str(n)] + [pct(counts.get(o, 0), n) for o in options]
-        body.append(row); flat.append(["S2b", name] + row)
-    panels.append(("Supplementary Table S2b. Whether the basis for each proposed label or tag is visible in the public entry", headers, body))
+        body.append(row); flat.append(["E18b", name] + row)
+    panels.append(("Exploratory Table E18b. Whether the basis for each proposed label or tag is visible in the public entry", headers, body))
 
-    # S2c: missing labels
+    # S2b: missing labels
     m = record["missing_labels"]
     reviews = sum(record["overall_judgements"]["Public-entry sufficiency"].values())
     headers = ["Layer or label", "Named missing (DEV-007)", "Selected as missing, including labels already proposed"]
@@ -183,9 +183,9 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     for layer in ("Research Domains", "Analytical Purposes", "Tags"):
         row = [layer if layer != "Tags" else "Tags", pct(m["reviews naming a missing label, by layer"].get(layer, 0), reviews),
                pct(m["raw: reviews selecting any label, by layer"].get(layer, 0), reviews)]
-        body.append(row); flat.append(["S2c", "records"] + row)
+        body.append(row); flat.append(["S2b", "records"] + row)
     row = ["Any layer", pct(m["records with any missing label"], reviews), pct(raw_any, reviews)]
-    body.append(row); flat.append(["S2c", "records"] + row)
+    body.append(row); flat.append(["S2b", "records"] + row)
     body.append(["Times each label was named"])
     names = sorted(set(m["raw: labels selected"]) | set(m["labels named missing"]),
                    key=lambda k: (["Research Domains", "Analytical Purposes", "Tags"].index(k.split(": ")[0]), -m["labels named missing"].get(k, 0), k))
@@ -193,12 +193,12 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         layer, label = key.split(": ", 1)
         label = TAGS.get(label, label)
         row = [f"{layer}: {label}", str(m["labels named missing"].get(key, 0)), str(m["raw: labels selected"].get(key, 0))]
-        body.append(row); flat.append(["S2c", "labels"] + row)
+        body.append(row); flat.append(["S2b", "labels"] + row)
     if sum(m["raw: labels selected"].values()) - sum(m["labels named missing"].values()) != m["already-proposed selections excluded"]:
-        raise RuntimeError("S2c raw and DEV-007 label counts do not reconcile")
-    panels.append(("Supplementary Table S2c. Labels owners named as missing", headers, body))
+        raise RuntimeError("S2b raw and DEV-007 label counts do not reconcile")
+    panels.append(("Supplementary Table S2b. Labels owners named as missing", headers, body))
 
-    # E18b: overall judgements
+    # E18c: overall judgements
     headers = ["Question and answer", "Reviews, n (%)"]
     body = []
     orders = {"Public-entry sufficiency": ("Sufficient", "Partial", "Insufficient"), "Taxonomy fit": ("Fit", "Partial Fit", "No Fit"),
@@ -206,16 +206,16 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     for question, order in orders.items():
         counts = record["overall_judgements"][question]
         if sum(counts.values()) != reviews:
-            raise RuntimeError(f"E18b {question} total differs")
+            raise RuntimeError(f"E18c {question} total differs")
         body.append([question])
         for answer in order:
             row = [answer, pct(counts.get(answer, 0), reviews)]
-            body.append(row); flat.append(["E18b", question] + row)
+            body.append(row); flat.append(["E18c", question] + row)
     body.append(["Taxonomy issue type, more than one allowed"])
     for issue, count in sorted(record["taxonomy_issue_types"].items(), key=lambda kv: -kv[1]):
         row = [issue, str(count)]
-        body.append(row); flat.append(["E18b", "Taxonomy issue type"] + row)
-    panels.append(("Exploratory Table E18b. Owners' overall judgements", headers, body))
+        body.append(row); flat.append(["E18c", "Taxonomy issue type"] + row)
+    panels.append(("Exploratory Table E18c. Owners' overall judgements", headers, body))
     return panels, flat
 
 
