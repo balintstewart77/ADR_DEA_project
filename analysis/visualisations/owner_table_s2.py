@@ -1,6 +1,6 @@
-"""Supplementary Table S1: project-owner verdicts (protocol 8.6), plus the counts §3.9 cites.
+"""Supplementary Table S2: project-owner verdicts (protocol 8.6), plus the counts §3.9 cites.
 
-Panels: S1a label verdicts, S1b basis visible, S1c missing labels (in the paper); the tag-status and
+Panels: S2a label verdicts, S2b basis visible, S2c missing labels (in the paper); the tag-status and
 overall-judgement panels are written separately as Exploratory Tables E18a and E18b (not in the paper).
 
 Re-runs ``run_owner_analysis`` into a temporary folder and requires its JSON to equal
@@ -15,7 +15,7 @@ Outputs (gitignored): ``preregistration_restricted/owner_responses/analysis/tabl
 with the table copied to ``DEA_paper/tables/``.  Owner-derived material: keep it away
 from the secondary adjudicator until their Stage 1 is complete (adjudication methods 9.2).
 
-Run from the repository root:  python -m analysis.visualisations.owner_table_s1
+Run from the repository root:  python -m analysis.visualisations.owner_table_s2
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from analysis.scratch_coder_stage_a.config import CODERS  # noqa: E402
 from analysis.scratch_coder_stage_a.panels import build_stage_a_data  # noqa: E402
 from analysis.validation import run_owner_analysis as roa  # noqa: E402
 
-SLUG = "supplementary_table_s1_owner_verdicts"
+SLUG = "supplementary_table_s2_owner_verdicts"
 EXPLORATORY_SLUG = "exploratory_table_e18_owner_tags_judgements"
 ANALYSIS = REPO / "preregistration_restricted/owner_responses/analysis"
 RECORD = ANALYSIS / "owner_results_provisional.json"
@@ -131,7 +131,7 @@ def descriptive_counts() -> dict:
 def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], list[list[str]]]:
     panels, flat = [], []
 
-    # S1a: proposed-label verdicts
+    # S2a: proposed-label verdicts
     headers = ["Label", "Fits, n (%)", "Does not fit, n (%)", "Unsure, n (%)", "Completed verdicts"]
     body = []
     for raw, layer in LAYERS.items():
@@ -141,10 +141,10 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         for name, counts in items + [(f"All {layer}", record["label_verdicts_by_layer"][raw])]:
             n = sum(counts.values())
             row = [name] + [pct(counts.get(v, 0), n) for v in ("Fits", "Does not fit", "Unsure")] + [str(n)]
-            body.append(row); flat.append(["S1a", layer] + row)
+            body.append(row); flat.append(["S2a", layer] + row)
     if sum(sum(c.values()) for c in record["label_verdicts_by_layer"].values()) != sum(sum(c.values()) for c in record["label_verdicts_by_label"].values()):
-        raise RuntimeError("S1a label rows do not sum to the layer totals")
-    panels.append(("Supplementary Table S1a. Owner verdicts on the labels Fable 5 proposed", headers, body))
+        raise RuntimeError("S2a label rows do not sum to the layer totals")
+    panels.append(("Supplementary Table S2a. Owner verdicts on the labels Fable 5 proposed", headers, body))
 
     # E18a: tag status
     headers = ["Tag and proposed status", "Answers", "As answered: Yes", "As answered: No", "As answered: Unsure",
@@ -163,7 +163,7 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         raise RuntimeError("E18a sensitivity changes differ from the DEV-007 count")
     panels.append(("Exploratory Table E18a. Owner answers on whether each proposed tag status is correct", headers, body))
 
-    # S1b: basis visible
+    # S2b: basis visible
     options = ("Clearly visible", "Partly visible", "Not visible", "Unsure")
     headers = ["Proposed label or tag", "Judgements"] + [f"{o}, n (%)" for o in options]
     body = []
@@ -171,10 +171,10 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         name = LAYERS.get(key) or tag_name(key.removeprefix("Tag: "))
         n = sum(counts.values())
         row = [name, str(n)] + [pct(counts.get(o, 0), n) for o in options]
-        body.append(row); flat.append(["S1b", name] + row)
-    panels.append(("Supplementary Table S1b. Whether the basis for each proposed label or tag is visible in the public entry", headers, body))
+        body.append(row); flat.append(["S2b", name] + row)
+    panels.append(("Supplementary Table S2b. Whether the basis for each proposed label or tag is visible in the public entry", headers, body))
 
-    # S1c: missing labels
+    # S2c: missing labels
     m = record["missing_labels"]
     reviews = sum(record["overall_judgements"]["Public-entry sufficiency"].values())
     headers = ["Layer or label", "Named missing (DEV-007)", "Selected as missing, including labels already proposed"]
@@ -183,9 +183,9 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
     for layer in ("Research Domains", "Analytical Purposes", "Tags"):
         row = [layer if layer != "Tags" else "Tags", pct(m["reviews naming a missing label, by layer"].get(layer, 0), reviews),
                pct(m["raw: reviews selecting any label, by layer"].get(layer, 0), reviews)]
-        body.append(row); flat.append(["S1c", "records"] + row)
+        body.append(row); flat.append(["S2c", "records"] + row)
     row = ["Any layer", pct(m["records with any missing label"], reviews), pct(raw_any, reviews)]
-    body.append(row); flat.append(["S1c", "records"] + row)
+    body.append(row); flat.append(["S2c", "records"] + row)
     body.append(["Times each label was named"])
     names = sorted(set(m["raw: labels selected"]) | set(m["labels named missing"]),
                    key=lambda k: (["Research Domains", "Analytical Purposes", "Tags"].index(k.split(": ")[0]), -m["labels named missing"].get(k, 0), k))
@@ -193,10 +193,10 @@ def build(record: dict) -> tuple[list[tuple[str, list[str], list[list[str]]]], l
         layer, label = key.split(": ", 1)
         label = TAGS.get(label, label)
         row = [f"{layer}: {label}", str(m["labels named missing"].get(key, 0)), str(m["raw: labels selected"].get(key, 0))]
-        body.append(row); flat.append(["S1c", "labels"] + row)
+        body.append(row); flat.append(["S2c", "labels"] + row)
     if sum(m["raw: labels selected"].values()) - sum(m["labels named missing"].values()) != m["already-proposed selections excluded"]:
-        raise RuntimeError("S1c raw and DEV-007 label counts do not reconcile")
-    panels.append(("Supplementary Table S1c. Labels owners named as missing", headers, body))
+        raise RuntimeError("S2c raw and DEV-007 label counts do not reconcile")
+    panels.append(("Supplementary Table S2c. Labels owners named as missing", headers, body))
 
     # E18b: overall judgements
     headers = ["Question and answer", "Reviews, n (%)"]
@@ -252,8 +252,8 @@ def main() -> None:
     minus = [{"path": str(p), "position": x.start()} for p in (md_path, csv_path, e_md_path, e_csv_path)
              for x in re.finditer(r"(?<!COVID)(?<!GPT)(?<!DEV)-(?=\d)", p.read_text(encoding="utf-8"))]
     if banned or minus:
-        raise RuntimeError(f"S1/E18 wording or minus-sign check failed: {banned + minus}")
-    manifest = {"deliverable": "Supplementary Table S1", "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        raise RuntimeError(f"S2/E18 wording or minus-sign check failed: {banned + minus}")
+    manifest = {"deliverable": "Supplementary Table S2", "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "source_record": {str(RECORD.relative_to(REPO)).replace("\\", "/"): sha256(RECORD)},
                 "record_reproduced_from_final_export": True, "export_sha256": roa.EXPORT_SHA256,
                 "outputs": {p.name: sha256(p) for p in (md_path, csv_path, e_md_path, e_csv_path, counts_path)},
@@ -263,7 +263,7 @@ def main() -> None:
     PAPER_TABLES.mkdir(parents=True, exist_ok=True)
     for path in (md_path, csv_path, e_md_path, e_csv_path):
         shutil.copy2(path, PAPER_TABLES / path.name)
-    print(f"Supplementary Table S1 written to {OUT.relative_to(REPO)} and copied to {PAPER_TABLES.relative_to(REPO)}; checks passed")
+    print(f"Supplementary Table S2 written to {OUT.relative_to(REPO)} and copied to {PAPER_TABLES.relative_to(REPO)}; checks passed")
 
 
 if __name__ == "__main__":
