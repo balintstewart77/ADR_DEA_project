@@ -1,4 +1,4 @@
-"""Supplementary Figure S2: register-sufficient subset minus full random baseline (post hoc; SSC1). Pass-4 log P4.32; renumbered Supplementary Figure S2 on 30 November 2026 (figures over tables).
+"""Supplementary Figure S2: Sufficient subset minus full random baseline (post hoc; SSC1). Pass-4 log P4.32; renumbered Supplementary Figure S2 on 30 November 2026 (figures over tables).
 
 Reads SSC1T002 from ``analysis/sufficient_subset_contrast_exploratory/`` (branch
 ``analysis/sufficient-subset-contrast``), checked against the hash in that analysis's run metadata, and draws,
@@ -44,13 +44,13 @@ QUANTITIES = ("alpha_ABC", "delta_A", "delta_B", "delta_C", "delta_min")
 LABELS = {"alpha_ABC": r"α$_{\mathrm{ABC}}$", **{q: p3.DELTA_LABELS[q] for q in ("delta_A", "delta_B", "delta_C", "delta_min")}}
 X_LIMITS = (-0.10, 0.15)
 COLOUR = COLOURS["strict"]
-TITLE = "Change in reliability when the analysis is restricted to the register-sufficient subset"
+TITLE = "Change in agreement when the analysis is restricted to the Sufficient subset"
 CAPTION_BULLETS = [
     "Post hoc and exploratory, not preregistered: the SSC1 contrast was specified on 13 November 2026 after initial "
     "results had been seen [SSC1 specification and run metadata].",
-    "Each point is the register-sufficient subset (n=92) minus the full random baseline (n=150); the subset is "
+    "Each point is the Sufficient subset (n=92) minus the full random baseline (n=150); the subset is "
     "nested in the baseline and is the 92 records at least two coders rated Sufficient (Figure 4) [SSC1T002 cells].",
-    "Rows: α for the all-human panel (ABC) and the three replacement differences δₐ, δᵦ and δ꜀ with δₘᵢₙ, defined as in "
+    "Rows: α for the coder panel (ABC) and the three replacement differences δₐ, δᵦ and δ꜀ with δₘᵢₙ, defined as in "
     "Figure 2. The two numbers beside each row label are the full-baseline and subset point estimates. The replacement "
     "panels’ α (LBC, ALC, ABL) and all 16 contrasts are in Exploratory Table E14a [SSC1T002 point cells].",
     "Each point is the difference on the observed data. For the CI, the 150 baseline records were resampled with "
@@ -125,7 +125,7 @@ def draw(chosen: dict) -> tuple[dict, list[dict]]:
     # Header over the value column of the row labels (legibility change after the first render, P4.32)
     axes[0].text(-0.012, 1.03, "Full baseline → subset", transform=axes[0].transAxes, ha="right", va="bottom",
                  fontsize=8.5, color="0.25")
-    axes[-1].set_xlabel("Change from full baseline (n = 150) to register-sufficient subset (n = 92),\nwith 95% CI")
+    axes[-1].set_xlabel("Change from full baseline (n = 150) to Sufficient subset (n = 92),\nwith 95% CI")
     return p3.save_figure(fig, FIGURES / SLUG, "Supplementary Figure S2"), plotted
 
 
