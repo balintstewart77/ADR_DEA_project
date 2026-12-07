@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "current": "20261021",
+  "current": "20261130",
   "pointers": {
     "current_latest_revision": {
-      "snapshot_id": "sha256:9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
-      "raw_xlsx_sha256": "9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
-      "canonical_csv_sha256": "a9376cbef89f35964641f5629f87494627c269802199f4fe512fa8cc719b86ad"
+      "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "raw_xlsx_sha256": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "canonical_csv_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69"
     },
     "frozen_validation_snapshot": {
       "snapshot_id": "sha256:4f3851544846059c15b4df4dadc63b33079ca47a07e4eae41e98d5ddb3e452a3",
@@ -63,6 +63,18 @@
       "sha256_xlsx": "9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
       "row_count": 1528,
       "snapshot_id": "sha256:9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82"
+    },
+    {
+      "version": "20261130",
+      "latest_snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "csv": "register_snapshots/b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b/canonical.csv",
+      "xlsx": "register_snapshots/b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/12/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "retrieved_at": "2026-12-07T20:34:41+00:00",
+      "sha256_csv": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
+      "sha256_xlsx": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "row_count": 1548,
+      "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b"
     },
     {
       "version": "legacy",
@@ -172,6 +184,26 @@
         "canonical_line_terminator": "LF",
         "index": false
       }
+    },
+    {
+      "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "raw_xlsx_path": "register_snapshots/b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "canonical_csv_path": "register_snapshots/b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b/canonical.csv",
+      "raw_xlsx_sha256": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "canonical_csv_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
+      "raw_row_count": 1548,
+      "first_seen_at": "2026-12-07T20:34:41+00:00",
+      "nominal_source_date": "2026-11-30",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/12/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "upstream_filename": "30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "converter": {
+        "identity": "scrape.fetch_register.xlsx_to_dataframe:v1",
+        "pandas": "2.2.3",
+        "openpyxl": "3.1.5",
+        "canonical_csv_encoding": "utf-8-sig",
+        "canonical_line_terminator": "LF",
+        "index": false
+      }
     }
   ],
   "fetch_observations": [
@@ -248,6 +280,25 @@
         "canonical_line_terminator": "LF",
         "index": false
       }
+    },
+    {
+      "observation_id": "obs-0006",
+      "observed_at": "2026-12-07T20:34:41+00:00",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/12/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "upstream_filename": "30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx",
+      "nominal_source_date": "2026-11-30",
+      "upload_directory_date": "2026-12",
+      "raw_xlsx_sha256": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "canonical_csv_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
+      "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "converter": {
+        "identity": "scrape.fetch_register.xlsx_to_dataframe:v1",
+        "pandas": "2.2.3",
+        "openpyxl": "3.1.5",
+        "canonical_csv_encoding": "utf-8-sig",
+        "canonical_line_terminator": "LF",
+        "index": false
+      }
     }
   ],
   "analytical_states": [
@@ -300,6 +351,21 @@
       "deterministic_properties": {
         "content_sha256": "403722fc350bd6c5bbc3552c3a1066e4411c0df0c97b28f4606f54eb60def540",
         "row_count": 1385,
+        "serialization": "pandas.to_csv(index=False,encoding=utf-8-sig,lineterminator=LF)"
+      }
+    },
+    {
+      "analytical_state_id": "sha256:d836efc3b0febf7c86c900ec9caf65cf8fe4388a10525a304c9846ebadcf54a1",
+      "cleaned_content_sha256": "d836efc3b0febf7c86c900ec9caf65cf8fe4388a10525a304c9846ebadcf54a1",
+      "cleaned_row_count": 1405,
+      "serialization": "pandas.to_csv(index=False,encoding=utf-8-sig,lineterminator=LF), include_quarter_date=True",
+      "cleaning_rules": {},
+      "source_snapshot_ids": [
+        "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b"
+      ],
+      "deterministic_properties": {
+        "content_sha256": "b97b186aa9ee37ca4626e16aa0cba6ec166dde249db4f62a1c02b9e05a3860d9",
+        "row_count": 1405,
         "serialization": "pandas.to_csv(index=False,encoding=utf-8-sig,lineterminator=LF)"
       }
     }
