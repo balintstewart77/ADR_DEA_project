@@ -1,0 +1,442 @@
+{
+  "schema_version": 2,
+  "snapshot": {
+    "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+    "nominal_source_date": "2026-11-30",
+    "raw_xlsx_sha256": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+    "canonical_csv_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
+    "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/12/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx"
+  },
+  "ingest_revision_comparison": {
+    "kind": "ingest_revision",
+    "meaning": "Newly observed content snapshot versus the immediately preceding distinct ingested snapshot, regardless of nominal source date.",
+    "baseline": {
+      "snapshot_id": "sha256:9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
+      "nominal_source_date": "2026-10-21",
+      "raw_xlsx_sha256": "9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
+      "canonical_csv_sha256": "a9376cbef89f35964641f5629f87494627c269802199f4fe512fa8cc719b86ad",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/10/21_10_2026_UKSA-Accredited-Research-Projects-Report.xlsx"
+    },
+    "target": {
+      "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "nominal_source_date": "2026-11-30",
+      "raw_xlsx_sha256": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "canonical_csv_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/12/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx"
+    },
+    "raw_diff": {
+      "old_rows": 1528,
+      "new_rows": 1548,
+      "added": [
+        {
+          "project_id": "2026/171"
+        },
+        {
+          "project_id": "2026/176"
+        },
+        {
+          "project_id": "2026/177"
+        },
+        {
+          "project_id": "2026/178"
+        },
+        {
+          "project_id": "2026/179"
+        },
+        {
+          "project_id": "2026/180"
+        },
+        {
+          "project_id": "2026/181"
+        },
+        {
+          "project_id": "2026/182"
+        },
+        {
+          "project_id": "2026/185"
+        },
+        {
+          "project_id": "2026/186"
+        },
+        {
+          "project_id": "2026/188"
+        },
+        {
+          "project_id": "2026/189"
+        },
+        {
+          "project_id": "2026/191"
+        },
+        {
+          "project_id": "2026/192"
+        },
+        {
+          "project_id": "2026/193"
+        },
+        {
+          "project_id": "2026/196"
+        },
+        {
+          "project_id": "2026/197"
+        },
+        {
+          "project_id": "2026/198"
+        },
+        {
+          "project_id": "2026/200"
+        },
+        {
+          "project_id": "2026/201"
+        }
+      ],
+      "removed": [],
+      "changed": [
+        {
+          "project_id": "2021/102",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "project_id": "2021/160\n",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "project_id": "2026/101",
+          "fields": [
+            "Secure Research Service"
+          ]
+        }
+      ]
+    },
+    "cleaned_diff": {
+      "old_rows": 1385,
+      "new_rows": 1405,
+      "added": [
+        {
+          "record_id": "2026/171",
+          "title": "Welsh Basic Income Pilot - Admin Data Analysis"
+        },
+        {
+          "record_id": "2026/176",
+          "title": "Understanding the relationship between victim well-being and criminal justice processes"
+        },
+        {
+          "record_id": "2026/177",
+          "title": "BIST Trade Quantitative Analysis Evaluation"
+        },
+        {
+          "record_id": "2026/178",
+          "title": "The Hidden Cost of Unpaid Care: Evidence on the Care Pay Gap in England"
+        },
+        {
+          "record_id": "2026/179",
+          "title": "Digital lives of care-experienced children comparing digital access and skills using the Longitudinal Study of Young People in England Cohort 2"
+        },
+        {
+          "record_id": "2026/180",
+          "title": "Gender and trust in the police"
+        },
+        {
+          "record_id": "2026/181",
+          "title": "Geographic and Social Mobility in England and Wales 1991-2021"
+        },
+        {
+          "record_id": "2026/182",
+          "title": "Mapping health risks and characterising vulnerability to environmental and climate stressors in the UK"
+        },
+        {
+          "record_id": "2026/185",
+          "title": "Community Wealth Building Evaluation: Learning Lessons from Scotland (CoWBELLS)"
+        },
+        {
+          "record_id": "2026/186",
+          "title": "The impact of unaffordable housing on intergenerational mobility"
+        },
+        {
+          "record_id": "2026/188",
+          "title": "Who Should Go to University? Endogenous Enrolment, Welfare Losses, and Student Finance Design"
+        },
+        {
+          "record_id": "2026/189",
+          "title": "Migration Advisory Committee \u2013 Fiscal Impacts of Asylum Cohorts"
+        },
+        {
+          "record_id": "2026/191",
+          "title": "Military Postings, School Mobility, and Peer Composition: The Educational Consequences of Exogenous Pupil Turnover in England"
+        },
+        {
+          "record_id": "2026/192",
+          "title": "Siblings in contact with children\u2019s social care"
+        },
+        {
+          "record_id": "2026/193",
+          "title": "A Distribution-Based Measure of Mathematical Attainment: Insights into Progression and Participation in England"
+        },
+        {
+          "record_id": "2026/196",
+          "title": "Ethnic inequalities in university application behaviour"
+        },
+        {
+          "record_id": "2026/197",
+          "title": "Trade Unions and Inequality in UK Regions"
+        },
+        {
+          "record_id": "2026/198",
+          "title": "Post-School Pathways, Progression and Outcomes of Young People with Special Educational Needs in Northern Ireland: The Influence of SEN Characteristics, School Setting and School Leaving Year Group"
+        },
+        {
+          "record_id": "2026/200",
+          "title": "The effect of minimum energy efficiency standards on household energy use in the UK"
+        },
+        {
+          "record_id": "2026/201",
+          "title": "The Drivers and Consequences of Inequalities in Educational and Post-Compulsory Schooling Outcomes in Northern Ireland"
+        }
+      ],
+      "removed": [],
+      "changed": [
+        {
+          "record_id": "2021/102",
+          "title": "Social and Spatial Mobility",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "record_id": "2021/160",
+          "title": "Linking National and Regional Income Inequality: Cross-Country Data Harmonization and Analysis",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "record_id": "2026/101",
+          "title": "Understanding the health and employment support needs of the Scottish working age population",
+          "fields": [
+            "Secure Research Service"
+          ]
+        }
+      ]
+    },
+    "analytical_impact": "changed"
+  },
+  "nominal_release_comparison": {
+    "kind": "nominal_release",
+    "meaning": "Latest revision for the current nominal source date versus the latest revision for the preceding nominal source date; this is release history, not the change detected at the latest observation.",
+    "baseline": {
+      "snapshot_id": "sha256:9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
+      "nominal_source_date": "2026-10-21",
+      "raw_xlsx_sha256": "9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82",
+      "canonical_csv_sha256": "a9376cbef89f35964641f5629f87494627c269802199f4fe512fa8cc719b86ad",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/10/21_10_2026_UKSA-Accredited-Research-Projects-Report.xlsx"
+    },
+    "target": {
+      "snapshot_id": "sha256:b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "nominal_source_date": "2026-11-30",
+      "raw_xlsx_sha256": "b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b",
+      "canonical_csv_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
+      "source_url": "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2026/12/30_11_2026_UKSA-Accredited-Research-Projects-Report.xlsx"
+    },
+    "raw_diff": {
+      "old_rows": 1528,
+      "new_rows": 1548,
+      "added": [
+        {
+          "project_id": "2026/171"
+        },
+        {
+          "project_id": "2026/176"
+        },
+        {
+          "project_id": "2026/177"
+        },
+        {
+          "project_id": "2026/178"
+        },
+        {
+          "project_id": "2026/179"
+        },
+        {
+          "project_id": "2026/180"
+        },
+        {
+          "project_id": "2026/181"
+        },
+        {
+          "project_id": "2026/182"
+        },
+        {
+          "project_id": "2026/185"
+        },
+        {
+          "project_id": "2026/186"
+        },
+        {
+          "project_id": "2026/188"
+        },
+        {
+          "project_id": "2026/189"
+        },
+        {
+          "project_id": "2026/191"
+        },
+        {
+          "project_id": "2026/192"
+        },
+        {
+          "project_id": "2026/193"
+        },
+        {
+          "project_id": "2026/196"
+        },
+        {
+          "project_id": "2026/197"
+        },
+        {
+          "project_id": "2026/198"
+        },
+        {
+          "project_id": "2026/200"
+        },
+        {
+          "project_id": "2026/201"
+        }
+      ],
+      "removed": [],
+      "changed": [
+        {
+          "project_id": "2021/102",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "project_id": "2021/160\n",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "project_id": "2026/101",
+          "fields": [
+            "Secure Research Service"
+          ]
+        }
+      ]
+    },
+    "cleaned_diff": {
+      "old_rows": 1385,
+      "new_rows": 1405,
+      "added": [
+        {
+          "record_id": "2026/171",
+          "title": "Welsh Basic Income Pilot - Admin Data Analysis"
+        },
+        {
+          "record_id": "2026/176",
+          "title": "Understanding the relationship between victim well-being and criminal justice processes"
+        },
+        {
+          "record_id": "2026/177",
+          "title": "BIST Trade Quantitative Analysis Evaluation"
+        },
+        {
+          "record_id": "2026/178",
+          "title": "The Hidden Cost of Unpaid Care: Evidence on the Care Pay Gap in England"
+        },
+        {
+          "record_id": "2026/179",
+          "title": "Digital lives of care-experienced children comparing digital access and skills using the Longitudinal Study of Young People in England Cohort 2"
+        },
+        {
+          "record_id": "2026/180",
+          "title": "Gender and trust in the police"
+        },
+        {
+          "record_id": "2026/181",
+          "title": "Geographic and Social Mobility in England and Wales 1991-2021"
+        },
+        {
+          "record_id": "2026/182",
+          "title": "Mapping health risks and characterising vulnerability to environmental and climate stressors in the UK"
+        },
+        {
+          "record_id": "2026/185",
+          "title": "Community Wealth Building Evaluation: Learning Lessons from Scotland (CoWBELLS)"
+        },
+        {
+          "record_id": "2026/186",
+          "title": "The impact of unaffordable housing on intergenerational mobility"
+        },
+        {
+          "record_id": "2026/188",
+          "title": "Who Should Go to University? Endogenous Enrolment, Welfare Losses, and Student Finance Design"
+        },
+        {
+          "record_id": "2026/189",
+          "title": "Migration Advisory Committee \u2013 Fiscal Impacts of Asylum Cohorts"
+        },
+        {
+          "record_id": "2026/191",
+          "title": "Military Postings, School Mobility, and Peer Composition: The Educational Consequences of Exogenous Pupil Turnover in England"
+        },
+        {
+          "record_id": "2026/192",
+          "title": "Siblings in contact with children\u2019s social care"
+        },
+        {
+          "record_id": "2026/193",
+          "title": "A Distribution-Based Measure of Mathematical Attainment: Insights into Progression and Participation in England"
+        },
+        {
+          "record_id": "2026/196",
+          "title": "Ethnic inequalities in university application behaviour"
+        },
+        {
+          "record_id": "2026/197",
+          "title": "Trade Unions and Inequality in UK Regions"
+        },
+        {
+          "record_id": "2026/198",
+          "title": "Post-School Pathways, Progression and Outcomes of Young People with Special Educational Needs in Northern Ireland: The Influence of SEN Characteristics, School Setting and School Leaving Year Group"
+        },
+        {
+          "record_id": "2026/200",
+          "title": "The effect of minimum energy efficiency standards on household energy use in the UK"
+        },
+        {
+          "record_id": "2026/201",
+          "title": "The Drivers and Consequences of Inequalities in Educational and Post-Compulsory Schooling Outcomes in Northern Ireland"
+        }
+      ],
+      "removed": [],
+      "changed": [
+        {
+          "record_id": "2021/102",
+          "title": "Social and Spatial Mobility",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "record_id": "2021/160",
+          "title": "Linking National and Regional Income Inequality: Cross-Country Data Harmonization and Analysis",
+          "fields": [
+            "Researchers"
+          ]
+        },
+        {
+          "record_id": "2026/101",
+          "title": "Understanding the health and employment support needs of the Scottish working age population",
+          "fields": [
+            "Secure Research Service"
+          ]
+        }
+      ]
+    },
+    "analytical_impact": "changed"
+  }
+}

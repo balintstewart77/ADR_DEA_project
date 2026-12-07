@@ -1,8 +1,28 @@
 ﻿Record ID,record_linkage,matched_products,record_linkage_component_domains,dataset_collection_methods,dataset_temporal_structures,dataset_units,researcher_sectors
+2026/201,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,unclassified
+2026/200,No record linkage,,,survey; administrative,cross-sectional,household; area,academic
+2026/198,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,government; unclassified
+2026/197,Within-domain record linkage,Annual Survey of Hours and Earnings linked to PAYE and Self-Assessment,Labour Market & Employment,survey,longitudinal,individual,academic
+2026/196,Within-domain record linkage,GRading and Admissions Data England (GRADE),Education & Skills,administrative,longitudinal,individual,academic
+2026/193,Within-domain record linkage,GRading and Admissions Data England (GRADE),Education & Skills,administrative,longitudinal,individual,academic; unclassified
+2026/192,Cross-domain record linkage,Education and Child Health Insights from Linked Data (ECHILD),Education & Skills; Health & Social Care,administrative,longitudinal,individual,unclassified
+2026/191,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,academic
+2026/189,No record linkage,,,survey,cross-sectional,individual; household,government
+2026/188,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,academic
+2026/186,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,academic
+2026/185,No record linkage,,,survey; administrative,cross-sectional,individual,academic
+2026/182,No record linkage,,,administrative,cross-sectional,individual,academic
+2026/181,Cross-domain record linkage,ONS Longitudinal Study,Health & Social Care; Migration & Demographics,survey,longitudinal,individual,academic; unclassified
+2026/180,No record linkage,,,survey,cross-sectional,individual,unclassified
+2026/179,No record linkage,,,,,,academic
+2026/178,Cross-domain record linkage,Annual Survey of Hours and Earnings linked to Census 2011,Labour Market & Employment; Migration & Demographics,survey,longitudinal,individual,academic
+2026/177,No record linkage,,,survey; administrative,cross-sectional,business,academic; commercial
+2026/176,No record linkage,,,survey,cross-sectional,individual,unclassified
 2026/175,Cross-domain record linkage,Education and Child Health Insights from Linked Data (ECHILD),Education & Skills; Health & Social Care,administrative,longitudinal,individual,academic
 2026/174,No record linkage,,,survey,cross-sectional,individual,academic
 2026/173,No record linkage,,,survey,cross-sectional,individual,third-sector
 2026/172,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,academic
+2026/171,Cross-domain record linkage,Longitudinal Education Outcomes (LEO),Labour Market & Employment; Education & Skills,administrative,longitudinal,individual,academic
 2026/170,No record linkage,,,,,,academic
 2026/169,No record linkage,,,administrative,cross-sectional,individual,academic
 2026/168,Within-domain record linkage,Registration and Population Interaction Database (RAPID),Labour Market & Employment,administrative,longitudinal,individual,academic
