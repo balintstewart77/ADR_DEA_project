@@ -911,16 +911,16 @@ def build_thematic_tab():
                 " — This section combines deterministic facets and LLM classifications. ",
                 html.Strong("Deterministic facets"),
                 " (record linkage, collection method, temporal structure, unit, and researcher sector) "
-                "are controlled-vocabulary lookups: exact and reproducible. ",
+                "are controlled-vocabulary lookups: rule-based and reproducible. ",
                 html.Strong("LLM classifications"),
                 " (substantive domain, analytical purpose, and cross-cutting tags) are outputs of "
                 # The model recorded in the live run's metadata, as on the About page.
                 "Claude (", html.Code(RELEASE_MODEL), ") from project titles and dataset names only. "
-                "They were validated against trained coders and examined through structured adjudication "
-                "of disagreements. Domain views can be used with caveats; purpose views are exploratory. "
+                "Domain labels were checked against a coder panel and disagreements examined through "
+                "structured adjudication; purpose labels should be treated with caution. "
                 "Labels are not verified facts about each project: every classified project can be checked "
                 "against its register entry in the Project Explorer. Projects accredited after the validation "
-                "snapshot are classified the same way but were not part of the validation.",
+                "snapshot are classified the same way but were not part of the study.",
             ], color="warning", className="mb-3 mt-2"),
 
             # Summary stats
