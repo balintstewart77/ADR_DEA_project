@@ -1,5 +1,11 @@
 # REDCap instruments
 
+> **Participant materials removed (9 Dec 2026).** The `participant_materials/`
+> folder (owner information sheets, consent forms and statements, invitation
+> emails and the review questionnaire) is no longer in the public tree. It
+> remains in the repository history up to commit `c61d9a9`. Scripts and tests
+> that read it need a local copy.
+
 This folder contains the frozen redcap-candidate-0.7 scratch instrument source
 and its historical combined owner form, plus the separate unfrozen standalone
 Project Owner development candidates. Candidate 0.7 remains the frozen
