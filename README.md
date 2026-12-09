@@ -250,3 +250,7 @@ The individual steps remain available:
 - Refresh the data end to end: `python -m analysis.refresh_pipeline` ([`analysis/refresh_pipeline.py`](analysis/refresh_pipeline.py))
 - Fetch the source data only: [`scrape/fetch_register.py`](scrape/fetch_register.py)
 - Regenerate thematic outputs: [`analysis/llm_theme_analysis_v3.py`](analysis/llm_theme_analysis_v3.py)
+
+## Licensing
+
+The code is MIT-licensed ([`LICENSE`](LICENSE)); the register data is the UK Statistics Authority's DEA accredited research projects register, used under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) ("Contains public sector information licensed under the Open Government Licence v3.0"); the derived classification labels are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
