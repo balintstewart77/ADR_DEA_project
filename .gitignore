@@ -196,3 +196,9 @@ analysis/outputs/model_comparison_fable_5_run2/*
 /preregistration/package/09_logs_and_templates/jo_review_decision_log.csv
 /preregistration/package/05_training_and_pilot/pilot_feedback_log_20260717.md
 /preregistration/package/05_training_and_pilot/pilot_feedback_log_20260717.html
+
+# Personal or re-identifiable study data: never track (removed 2026-12-09)
+preregistration/package/06_redcap/live_snapshots/redcap_live_data_*.csv
+preregistration/post_registration/owner_candidate_frame_8a/
+preregistration/post_registration/owner_candidate_frame_8b/
+preregistration/post_registration/owner_record_import/
