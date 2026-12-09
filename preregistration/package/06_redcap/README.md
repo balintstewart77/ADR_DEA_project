@@ -5,6 +5,16 @@
 > emails and the review questionnaire) is no longer in the public tree. It
 > remains in the repository history up to commit `c61d9a9`. Scripts and tests
 > that read it need a local copy.
+>
+> **Superseded data dictionaries removed (9 Dec 2026).** Only the frozen
+> codebook used by the analysis, `redcap_data_dictionary_frozen_0.7_2026-07-22.csv`,
+> remains. The other 11 dictionaries (earlier candidates, live snapshots and
+> the project-owner dictionaries) stay in history up to commit `254cd55`. The
+> registered candidate dictionary (`redcap_data_dictionary_candidate.csv`) is
+> also in the OSF registration (`8sn2j`). The REDCap builder and validator
+> scripts, `scripts/generate_formal_validation_assignments.py`,
+> `scripts/verify_redcap_candidate_0_7_freeze.py` and related tests need local
+> copies to run.
 
 This folder contains the frozen redcap-candidate-0.7 scratch instrument source
 and its historical combined owner form, plus the separate unfrozen standalone
