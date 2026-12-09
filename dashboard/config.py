@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 import os
 from collections import namedtuple
 
@@ -117,6 +118,48 @@ REGISTER_PROPERTIES_CSV = os.path.join(
 )
 RUN_METADATA_JSON = os.path.join(CLASSIFICATION_DIR, "run_metadata.json")
 _RELEASE_MODEL_FALLBACK = "see release metadata"
+_UNKNOWN_DATE = "an unrecorded date"
+_UNKNOWN_VERSION = "unrecorded"
+REGISTER_PROVENANCE_MANIFEST_JSON = os.path.join(
+    _PROJECT_ROOT, "data", "register_provenance_manifest.json"
+)
+
+
+def _load_run_metadata(path=RUN_METADATA_JSON) -> dict:
+    """The live classification run's recorded metadata, or an empty mapping."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        return loaded if isinstance(loaded, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _format_date(value: str) -> str:
+    """ISO timestamp to "1 November 2026"; the raw value if it will not parse."""
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return str(value) or _UNKNOWN_DATE
+    return f"{parsed.day} {parsed.strftime('%B %Y')}"
+
+
+def _load_snapshot_date(path=REGISTER_PROVENANCE_MANIFEST_JSON) -> str:
+    """When the displayed register snapshot was retrieved from UKSA.
+
+    Read from the provenance manifest's current version rather than written
+    down here, so a register refresh moves the date without a code change.
+    """
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+        current = str(manifest.get("current") or "")
+        for version in manifest.get("versions") or []:
+            if str(version.get("version")) == current:
+                return _format_date(version.get("retrieved_at"))
+    except (OSError, ValueError):
+        pass
+    return _UNKNOWN_DATE
 
 
 def _load_release_model(path=RUN_METADATA_JSON) -> str:
@@ -136,6 +179,17 @@ def _load_release_model(path=RUN_METADATA_JSON) -> str:
 
 
 RELEASE_MODEL = _load_release_model()
+
+_RUN_METADATA = _load_run_metadata()
+# Which run produced the labels on screen, and when - both read at runtime so
+# a refresh cannot leave the About tab describing a run it no longer shows.
+CLASSIFICATION_RUN_ID = os.path.basename(CLASSIFICATION_DIR.rstrip(os.sep))
+CLASSIFICATION_RUN_DATE = _format_date(_RUN_METADATA.get("created_at_utc"))
+RELEASE_PROMPT_VERSION = str(_RUN_METADATA.get("prompt_version") or "").strip() or _UNKNOWN_VERSION
+RELEASE_TAXONOMY_VERSION = (
+    str(_RUN_METADATA.get("taxonomy_version") or "").strip() or _UNKNOWN_VERSION
+)
+REGISTER_SNAPSHOT_DATE = _load_snapshot_date()
 
 REGISTER_SOURCE_ICON = "▣"
 DERIVED_FIELD_ICON = "✦"

@@ -15,6 +15,10 @@ from dashboard.config import REGISTER_SOURCE_ICON, DERIVED_FIELD_ICON
 from dashboard.data.registry import (
     _ALL_DATASET_OPTIONS, _ALL_PROVIDER_OPTIONS, _ALL_INSTITUTION_OPTIONS, _ALL_TRE_OPTIONS,
 )
+from dashboard.layout.notice import (
+    build_exploratory_notice,
+    build_model_column_caption,
+)
 from dashboard.data.thematic import (
     THEMATIC_DATA_AVAILABLE, THEMATIC_PROJECT_COUNT, THEMATIC_TAGGED_COUNT,
     LATENT_NO_LINKAGE_COUNT,
@@ -395,14 +399,18 @@ def _analyses_accordion():
     return dbc.Accordion(
         [
             dbc.AccordionItem(
-                dbc.Row([
-                    dbc.Col(_graph("thematic-domain-totals", height=TAG_DOMAIN_HEIGHT), md=6),
-                    dbc.Col(_graph("thematic-purpose-totals", height=380), md=6),
-                ], className="g-3"),
+                [
+                    build_exploratory_notice("overall-distribution"),
+                    dbc.Row([
+                        dbc.Col(_graph("thematic-domain-totals", height=TAG_DOMAIN_HEIGHT), md=6),
+                        dbc.Col(_graph("thematic-purpose-totals", height=380), md=6),
+                    ], className="g-3"),
+                ],
                 title="Overall Distribution",
             ),
             dbc.AccordionItem(
                 [
+                    build_exploratory_notice("domain-purpose-trends"),
                     html.P(
                         "Projects may belong to multiple domains, so percentages sum to more "
                         "than 100% per year. Click a legend entry to show/hide individual domains.",
@@ -422,6 +430,7 @@ def _analyses_accordion():
             ),
             dbc.AccordionItem(
                 [
+                    build_exploratory_notice("domain-purpose-breakdown"),
                     html.P(
                         "Substantive domains are multi-label, so each project is counted once per "
                         "domain it is assigned — column totals can therefore exceed the project count. "
@@ -436,6 +445,7 @@ def _analyses_accordion():
             ),
             dbc.AccordionItem(
                 [
+                    build_exploratory_notice("domain-cooccurrence"),
                     html.P(
                         "Substantive domains are multi-label, so a project can carry several. "
                         "This matrix counts how often each pair of domains appears together in "
@@ -466,6 +476,7 @@ def _analyses_accordion():
             ),
             dbc.AccordionItem(
                 [
+                    build_exploratory_notice("cross-cutting-tags"),
                     html.P([
                         f"Cross-cutting tags, orthogonal to the layers, mark projects whose "
                         f"analysis centres on a tag-defined lens or condition. ",
@@ -636,6 +647,7 @@ def _analyses_accordion():
             dbc.AccordionItem(
                 [
                     html.P(_enriched_register_desc, className="section-desc"),
+                    build_model_column_caption(),
                     dbc.Row([
                         dbc.Col([
                             html.Label("Accreditation year", className="filter-label"),
