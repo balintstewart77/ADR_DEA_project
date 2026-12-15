@@ -8,8 +8,11 @@
 # register refresh opens a data-only pull request as github-actions[bot], and
 # GitHub holds workflow runs on bot-opened pull requests at "action required"
 # until a maintainer approves them, which left a check that never completed.
-# Refreshed data is still tested twice: by the refresh job before it opens the
-# pull request, and by the push trigger below once that pull request lands.
+# The refresh job also rewrites the two dashboard baseline fixtures, so those
+# are excluded below; a code change that edits them still matches "**.py".
+# Refreshed data is still tested twice: by the refresh job (full suite, after
+# ingest) before it opens the pull request, and by the push trigger below once
+# that pull request lands.
 
 name: Analysis CI
 
@@ -25,6 +28,8 @@ on:
       - "pytest.ini"
       - "ruff.toml"
       - "tests/fixtures/**"
+      - "!tests/fixtures/portfolio_analysis_prechange_baseline.json"
+      - "!tests/fixtures/filter_option_count_baseline.json"
       - "preregistration/preregistration_artifact_manifest.csv"
       - ".github/workflows/**"
       - "taxonomy_data_dictionary.yaml"

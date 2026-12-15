@@ -7,7 +7,6 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 from dash.development.base_component import Component
-from plotly.utils import PlotlyJSONEncoder
 
 from dashboard.callbacks.datasets import build_dataset_demand_figures
 from dashboard.callbacks.explorer import _filter_accreditation_year_range
@@ -36,56 +35,28 @@ from dashboard.data.year_filter import (
 )
 from dashboard.layout.analysis import build_analysis_tab
 from dashboard.layout.explorer import build_explorer_tab
-
-
-ROOT = Path(__file__).resolve().parents[1]
-BASELINE = json.loads(
-    (ROOT / "tests/fixtures/portfolio_analysis_prechange_baseline.json").read_text()
+from scripts.regenerate_dashboard_baselines import (
+    PORTFOLIO_BASELINE_PATH,
+    figure_data as _figure_data,
+    loaded_register_path,
+    sha256_payload as _sha256_payload,
 )
 
 
-def _normalise(value):
-    if isinstance(value, np.integer):
-        return int(value)
-    if isinstance(value, np.floating):
-        return None if pd.isna(value) else float(value)
-    if isinstance(value, (pd.Timestamp, pd.Period)):
-        return str(value)
-    if isinstance(value, np.ndarray):
-        if value.dtype.kind == "M":
-            value = value.astype("datetime64[us]")
-        return [_normalise(item) for item in value.tolist()]
-    if isinstance(value, (list, tuple)):
-        return [_normalise(item) for item in value]
-    if isinstance(value, dict):
-        return {str(key): _normalise(item) for key, item in value.items()}
-    return value
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE = json.loads(PORTFOLIO_BASELINE_PATH.read_text(encoding="utf-8"))
+REGENERATE = "python -m scripts.regenerate_dashboard_baselines"
+YEAR_SELECTION = BASELINE["year_selection"]
 
 
-def _sha256_payload(payload) -> str:
-    serialised = json.dumps(
-        _normalise(payload),
-        sort_keys=True,
-        separators=(",", ":"),
-        cls=PlotlyJSONEncoder,
+def test_baseline_was_recorded_for_the_register_the_dashboard_loads():
+    contract = BASELINE["contract"]
+    assert contract["source_path"] == loaded_register_path(), (
+        f"Baseline recorded for {contract['source_path']}, but the dashboard loads "
+        f"{loaded_register_path()}. After a register change, run: {REGENERATE}"
     )
-    return hashlib.sha256(serialised.encode()).hexdigest()
-
-
-def _figure_data(figure):
-    return [
-        {
-            "type": trace.get("type"),
-            "name": trace.get("name"),
-            "x": trace.get("x"),
-            "y": trace.get("y"),
-            "z": trace.get("z"),
-            "values": trace.get("values"),
-            "labels": trace.get("labels"),
-            "customdata": trace.get("customdata"),
-        }
-        for trace in figure.to_plotly_json().get("data", [])
-    ]
+    source = ROOT / contract["source_path"]
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == contract["source_sha256"]
 
 
 def _component_by_id(root, component_id):
@@ -177,13 +148,8 @@ def test_both_tabs_use_same_full_register_options_and_independent_state():
 
 def test_current_date_coverage_and_derived_fields_reconcile_exactly():
     coverage = date_coverage(registry.df_all)
-    assert coverage == {
-        "eligible_records": 1385,
-        "valid_year_records": 1385,
-        "missing_date_records": 0,
-        "malformed_date_records": 0,
-        "undated_or_invalid_records": 0,
-    }
+    assert coverage == BASELINE["date_coverage"]
+    assert coverage["eligible_records"] == len(registry.df_all)
     dates = pd.to_datetime(registry.df_all[DATE_FIELD], errors="coerce")
     assert dates.dt.year.astype("Int64").equals(registry.df_all["Year"].astype("Int64"))
     assert (dates.dt.to_period("Q") == registry.df_all["Quarter"]).all()
@@ -191,10 +157,11 @@ def test_current_date_coverage_and_derived_fields_reconcile_exactly():
     assert {str(year): int(count) for year, count in yearly.items()} == BASELINE["overall_yearly_counts"]
     assert sum(yearly.values()) + coverage["undated_or_invalid_records"] == len(registry.df_all)
 
+    eligibility = BASELINE["eligibility"]
     for frame, expected in [
-        (registry.df_datasets, 1381),
-        (registry.df_institutions, 1376),
-        (thematic.df_thematic_projects, 1385),
+        (registry.df_datasets, eligibility["dataset_demand_record_units"]),
+        (registry.df_institutions, eligibility["institution_record_units"]),
+        (thematic.df_thematic_projects, eligibility["thematic_record_units"]),
     ]:
         record_units = frame.drop_duplicates(RECORD_KEY)
         assert record_units[RECORD_KEY].nunique() == expected
@@ -202,8 +169,6 @@ def test_current_date_coverage_and_derived_fields_reconcile_exactly():
 
 
 def test_all_years_matches_prechange_numeric_baseline_exactly():
-    source_path = ROOT / BASELINE["contract"]["source_path"]
-    assert hashlib.sha256(source_path.read_bytes()).hexdigest() == BASELINE["contract"]["source_sha256"]
     bounds = year_range(registry.df_all)
     selected = filter_records_by_year(registry.df_all, bounds.value, bounds)
     assert selected[RECORD_KEY].tolist() == registry.df_all[RECORD_KEY].tolist()
@@ -238,30 +203,37 @@ def test_all_years_matches_prechange_numeric_baseline_exactly():
     assert observed == BASELINE["default_numeric_output_sha256"]
 
     aggregates = thematic.build_thematic_aggregates(thematic.df_thematic_projects)
-    assert aggregates["THEMATIC_PROJECT_COUNT"] == BASELINE["headlines"]["classified_records"]
-    assert aggregates["LATENT_NO_LINKAGE_COUNT"] == BASELINE["headlines"]["latent_no_linkage"]
+    headlines = BASELINE["headlines"]
+    assert len(registry.df_all) == headlines["retained_records"]
+    assert aggregates["THEMATIC_PROJECT_COUNT"] == headlines["classified_records"]
+    assert aggregates["THEMATIC_TAGGED_COUNT"] == headlines["tagged_records"]
+    assert aggregates["LATENT_NO_LINKAGE_COUNT"] == headlines["latent_no_linkage"]
+    assert aggregates["RESEARCHER_SECTOR_EXCLUDED_COUNT"] == headlines["researcher_sector_excluded"]
+    table_names = {name for name, value in aggregates.items() if isinstance(value, pd.DataFrame)}
+    assert table_names == set(BASELINE["thematic_numeric_table_sha256"])
     for name, expected_hash in BASELINE["thematic_numeric_table_sha256"].items():
         assert _sha256_payload(aggregates[name].to_dict("split")) == expected_hash
 
 
-def test_2024_selection_filters_before_expansion_and_combines_with_other_filters():
+def test_single_year_selection_filters_before_expansion_and_combines_with_other_filters():
+    year = YEAR_SELECTION["year"]
     bounds = year_range(registry.df_all)
-    ids = selected_record_ids(registry.df_all, [2024, 2024], bounds)
-    assert len(ids) == 236
-    assert registry.df_all.loc[registry.df_all[RECORD_KEY].isin(ids), "Project ID"].nunique() == 234
+    ids = selected_record_ids(registry.df_all, [year, year], bounds)
+    assert len(ids) == YEAR_SELECTION["records"]
+    assert registry.df_all.loc[registry.df_all[RECORD_KEY].isin(ids), "Project ID"].nunique() == YEAR_SELECTION["project_ids"]
 
     selected_datasets = filter_related_by_record_ids(registry.df_datasets, ids)
     selected_institutions = filter_related_by_record_ids(registry.df_institutions, ids)
     selected_thematic = filter_related_by_record_ids(thematic.df_thematic_projects, ids)
-    assert selected_datasets[RECORD_KEY].nunique() == 236
-    assert selected_institutions[RECORD_KEY].nunique() == 233
-    assert selected_thematic[RECORD_KEY].nunique() == 236
+    assert selected_datasets[RECORD_KEY].nunique() == YEAR_SELECTION["dataset_records"]
+    assert selected_institutions[RECORD_KEY].nunique() == YEAR_SELECTION["institution_records"]
+    assert selected_thematic[RECORD_KEY].nunique() == YEAR_SELECTION["thematic_records"]
 
     aggregates = thematic.build_thematic_aggregates(selected_thematic)
-    assert aggregates["df_thematic_a_totals"]["count"].sum() == 319
-    assert aggregates["df_thematic_c_totals"]["count"].sum() == 261
-    assert aggregates["THEMATIC_TAGGED_COUNT"] == 42
-    assert aggregates["LATENT_NO_LINKAGE_COUNT"] == 140
+    assert aggregates["df_thematic_a_totals"]["count"].sum() == YEAR_SELECTION["domain_label_total"]
+    assert aggregates["df_thematic_c_totals"]["count"].sum() == YEAR_SELECTION["purpose_label_total"]
+    assert aggregates["THEMATIC_TAGGED_COUNT"] == YEAR_SELECTION["tagged_records"]
+    assert aggregates["LATENT_NO_LINKAGE_COUNT"] == YEAR_SELECTION["latent_no_linkage"]
 
     provider = "Office for National Statistics (ONS)"
     display, _ = _get_enriched_register_display_df(
@@ -275,7 +247,7 @@ def test_2024_selection_filters_before_expansion_and_combines_with_other_filters
     )
     assert len(display) == len(set(ids) & provider_ids)
     assert len(display) < len(ids)
-    assert "236 selected projects" in portfolio_filter_summary([2024, 2024])
+    assert f"{len(ids):,} selected projects" in portfolio_filter_summary([year, year])
 
     from dashboard.app import app
 
@@ -286,14 +258,14 @@ def test_2024_selection_filters_before_expansion_and_combines_with_other_filters
         [2019, 2026],
         2019,
         2026,
-        [2024, 2024],
+        [year, year],
     )
     exported = pd.read_csv(StringIO(download["content"]))
     exported_years = pd.to_datetime(
         exported[DATE_FIELD], errors="raise",
     ).dt.year.unique().tolist()
-    assert len(exported) == 236
-    assert exported_years == [2024]
+    assert len(exported) == len(ids)
+    assert exported_years == [year]
 
 
 def _synthetic_uptake_history():
@@ -585,7 +557,7 @@ def test_zero_match_is_explicit_and_reset_value_restores_full_population():
         )
     assert "No selected projects" in portfolio_filter_summary([2030, 2030])
     bounds = year_range(registry.df_all)
-    assert len(filter_records_by_year(registry.df_all, bounds.value, bounds)) == 1385
+    assert len(filter_records_by_year(registry.df_all, bounds.value, bounds)) == len(registry.df_all)
 
 
 def test_every_portfolio_output_callback_depends_on_the_global_year_selection():
