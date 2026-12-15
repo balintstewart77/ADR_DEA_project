@@ -58,8 +58,14 @@ jobs:
         id: refresh
         run: python -m analysis.refresh_pipeline
 
-      - name: Check refreshed analysis
-        run: python -m pytest analysis -q -ra --require-history
+      # The dashboard regression tests record the dashboard's numbers for the
+      # register it loads; a new snapshot moves them, so rewrite the fixtures
+      # here and let the pull request diff show which outputs changed.
+      - name: Regenerate dashboard baselines
+        run: python -m scripts.regenerate_dashboard_baselines
+
+      - name: Check refreshed analysis and dashboard
+        run: python -m pytest analysis tests -q -ra -m "not browser" --require-history
 
       - name: Read immutable snapshot identity for the PR title
         id: version
@@ -84,4 +90,6 @@ jobs:
             analysis/outputs_refresh/
             analysis/outputs_deterministic_rc2/register_properties.csv
             analysis/outputs_deterministic_rc2/manifest.json
+            tests/fixtures/portfolio_analysis_prechange_baseline.json
+            tests/fixtures/filter_option_count_baseline.json
           delete-branch: true

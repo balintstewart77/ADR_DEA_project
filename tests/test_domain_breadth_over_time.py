@@ -1,5 +1,7 @@
 """Domain-breadth aggregation, rendering, and Portfolio callback regressions."""
 
+import json
+
 import pandas as pd
 import pytest
 from dash.development.base_component import Component
@@ -16,7 +18,10 @@ from dashboard.data.thematic import (
     domain_breadth_aggregates,
 )
 from dashboard.data.year_filter import YearRange, year_range
+from scripts.regenerate_dashboard_baselines import PORTFOLIO_BASELINE_PATH
 
+
+PORTFOLIO_BASELINE = json.loads(PORTFOLIO_BASELINE_PATH.read_text(encoding="utf-8"))
 
 DOMAIN_A = "Labour Market & Employment"
 DOMAIN_B = "Education & Skills"
@@ -509,19 +514,20 @@ def test_current_release_reconciles_against_an_independent_record_level_count():
         .groupby("domain_breadth")["count"].sum().to_dict()
     )
     assert current == expected
-    assert result["domain_breadth_selection_coverage"] == {
-        "selected_records": 1385,
-        "dated_selected_records": 1385,
-        "undated_selected_records": 0,
-        "undated_omitted_records": 0,
-        "included_records": 1383,
-        "unmatched_classification": 0,
-        "missing_classification": 0,
-        "invalid_classification": 0,
-        "zero_substantive_domains": 2,
-        "unclear_only_substantive_domains": 2,
-        "explicit_empty_substantive_domains": 0,
-    }
+    coverage = result["domain_breadth_selection_coverage"]
+    assert coverage == PORTFOLIO_BASELINE["domain_breadth_selection_coverage"]
+    # Reconcile independently: every register record is selected, and records
+    # not yet classified are counted as unmatched rather than dropped.
+    classified_ids = set(thematic.df_thematic_projects["Record ID"])
+    assert coverage["selected_records"] == len(df_all)
+    assert coverage["unmatched_classification"] == int((~df_all["Record ID"].isin(classified_ids)).sum())
+    assert coverage["included_records"] == sum(current.values())
+    assert coverage["dated_selected_records"] == sum(
+        coverage[key] for key in (
+            "included_records", "unmatched_classification", "missing_classification",
+            "invalid_classification", "zero_substantive_domains",
+        )
+    )
     assert (
         result["domain_breadth_selection_coverage"]["unclear_only_substantive_domains"]
         + result["domain_breadth_selection_coverage"]["explicit_empty_substantive_domains"]

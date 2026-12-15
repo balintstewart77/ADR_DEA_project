@@ -1,10 +1,8 @@
 """Regression coverage for dynamic Project Explorer and Enriched facet labels."""
 
 import copy
-import hashlib
 import json
 import re
-from pathlib import Path
 
 import pandas as pd
 
@@ -26,9 +24,14 @@ from dashboard.data.registry import df_all
 from dashboard.data.year_filter import filter_records_by_year, selected_record_ids, year_range
 
 
-BASELINE = json.loads(
-    (Path(__file__).parent / "fixtures" / "filter_option_count_baseline.json").read_text(encoding="utf-8")
+from scripts.regenerate_dashboard_baselines import (
+    FILTER_BASELINE_PATH,
+    loaded_register_path,
+    sha256_csv as _sha256_csv,
 )
+
+
+BASELINE = json.loads(FILTER_BASELINE_PATH.read_text(encoding="utf-8"))
 YEAR_RANGE = year_range(df_all)
 COUNT_RE = re.compile(r"  \((\d+) projects?\)$")
 
@@ -98,9 +101,12 @@ def _record_ids(frame):
     return set(frame["Record ID"].astype(str))
 
 
-def _sha256_csv(frame):
-    # Fixed line endings: to_csv defaults to os.linesep, which is \r\n on Windows.
-    return hashlib.sha256(frame.to_csv(index=False, lineterminator="\n").encode()).hexdigest()
+def test_baseline_was_recorded_for_the_register_the_dashboard_loads():
+    assert BASELINE["source_path"] == loaded_register_path(), (
+        f"Baseline recorded for {BASELINE['source_path']}, but the dashboard loads "
+        f"{loaded_register_path()}. After a register change, run: "
+        "python -m scripts.regenerate_dashboard_baselines"
+    )
 
 
 def test_reset_counts_match_independent_predicates_and_recorded_static_baseline():
@@ -116,7 +122,8 @@ def test_reset_counts_match_independent_predicates_and_recorded_static_baseline(
             for option in options if option["value"] != "ALL"
         }
         assert _counts(explorer[facet]) == expected
-        assert expected == {item["value"]: item["count"] for item in BASELINE["static_option_counts"][facet]}
+        recorded = BASELINE["static_option_counts"]["explorer"][facet]
+        assert expected == {item["value"]: item["count"] for item in recorded}
 
     base = _enriched_register_base()
     for facet, options in _ENRICHED_FACET_OPTIONS.items():
@@ -127,8 +134,8 @@ def test_reset_counts_match_independent_predicates_and_recorded_static_baseline(
             for option in options if option["value"] != "ALL"
         }
         assert _counts(enriched[facet]) == expected
-        static = {item["value"]: item["count"] for item in BASELINE["static_option_counts"][facet]}
-        assert expected == static
+        recorded = BASELINE["static_option_counts"]["enriched"][facet]
+        assert expected == {item["value"]: item["count"] for item in recorded}
 
 
 def test_zero_domain_count_is_a_real_selection_not_a_falsy_reset_sentinel():

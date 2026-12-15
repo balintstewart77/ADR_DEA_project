@@ -1,8 +1,8 @@
 {
   "contract": {
     "register_version": "20261021",
-    "source_path": "data/register_snapshots/9030a288f445195dc2492a6106c39967387791df688b7ad9f68df77825ca4d82/canonical.csv",
-    "source_sha256": "a9376cbef89f35964641f5629f87494627c269802199f4fe512fa8cc719b86ad",
+    "source_path": "data/register_snapshots/1905f9461c06cfe9d782e989a84af213a3507107c0b82e2cf20bdb41c090ee6e/canonical.csv",
+    "source_sha256": "4b7b52ebd0bee87ea3637f3046782ea17abf8d55dcb091dd8593bcfb5cb97ecc",
     "record_key": "Record ID",
     "date_field": "Accreditation Date",
     "date_parser": "pandas.to_datetime(format='%d %b %Y', errors='coerce')",
@@ -11,19 +11,23 @@
       2026
     ]
   },
+  "date_coverage": {
+    "eligible_records": 1385,
+    "valid_year_records": 1385,
+    "missing_date_records": 0,
+    "malformed_date_records": 0,
+    "undated_or_invalid_records": 0
+  },
   "headlines": {
     "retained_records": 1385,
     "classified_records": 1385,
-    "domains": 12,
-    "purposes": 8,
-    "tags": 2,
+    "tagged_records": 259,
     "latent_no_linkage": 981,
     "researcher_sector_excluded": 11
   },
   "eligibility": {
     "dataset_demand_record_units": 1381,
     "institution_record_units": 1376,
-    "linked_uptake_record_units": 404,
     "thematic_record_units": 1385
   },
   "overall_yearly_counts": {
@@ -43,34 +47,60 @@
     "datasets_top10": "bc3be5f7b47838e06fc6c9a171072ae52f91f5e2a78c57ec375853db0fbf561b",
     "datasets_trend": "35672135d290441964152e2c85e726e24a7ae6766eac733dd118efd323b16a25",
     "datasets_provider": "1774cf21427922b09123b393193b800b344c496146c9eaa7bea7bac0668801ff",
-    "institutions_top10": "fb49d66958ae2fdaa76ab5e9f640fc9ffc616b98806d33695ebb6160e552b08f",
-    "institutions_trend_top8": "382e492cf02ce656f86f666fc4771d86f88af45817e8f9a68da1a323bd8a6091",
+    "institutions_top10": "9b8bcedaad5f64aa77e79c925d3bec3b51ce0420f6ef18f043a8014e8a66e29d",
+    "institutions_trend_top8": "be780ec257e5969e2cc6285e7f7e1d932996dffb770d7e332cde8126a4d8dfcb",
     "uptake_curve": "c0a3769c68248ac643970eba43e17b2d4c220fb144e8a769e56b98c0a56a6b08",
     "uptake_exposure_bar": "310f5935090d0bc07c39aa62553dcf65a3685e5277941bcca81f5d1b8718fa2a",
     "uptake_summary_table": "b18e8cf90755890b7494c0b2d376c907216189e0c3f1941e3827e6086f78c6c7"
   },
   "thematic_numeric_table_sha256": {
-    "df_thematic_a": "867129a75e112fc996fea529929ac8b481764945298c7b8f105c865033eba66e",
-    "df_thematic_c": "9c91d431a0fdd0c9e74779b97dcd144d7f3f0b780b8aa554958a31c672f6fda3",
-    "df_thematic_a_totals": "c7c041da5127e243d9a4c85fe7e3928927b24bb0ef18196705fd40f4bfce03e6",
-    "df_thematic_c_totals": "6cffef5c9a1ecd74cdcb8c61c66b2b3f6fe7bb44e6ed04aa2d2c04e3aa6c0ce7",
+    "df_collection_method_by_year": "a7680bb1bc0b8e772b491499a8df96d648d0bbbc893663372b5e1ac8680cdd4b",
+    "df_collection_method_totals": "7df77356cf89e5d65d5599717e63d8cc3d1b7dd0da92cecc57b9f1c524e8d6b4",
     "df_cross_domain_purpose": "de9e866fa8c01d808d2a32002000cf606e4bd1d17e50573faae842500e179e70",
-    "df_thematic_tag_by_year": "4ec2fb093e23c8af4387861a13948625618ebfee1928d334b070c92a92225913",
+    "df_domain_cooccurrence": "cc9837d12d7b0c505c5a05a7ab36ba913ccac767a27bbcffa83e0f6faa636208",
+    "df_domain_record_linkage": "8e92b736780435ae13f0b31931866a70085b3f8ee839ac3c9cb3b99b21f98617",
+    "df_latent_demand_cooccurrence": "a656276fa9c03a5567813ae528093398ef7be49b82cc77d6e64fd0d010491027",
+    "df_record_linkage_by_quarter": "6219d7b7bedeb351e1657b0030b2a83c92afd919ddcc5ef654aa934ed1382a79",
+    "df_record_linkage_by_year": "916e6d2ed531a9b42ba584d8050f45d8244a20433dc80f997c0d7163fafb3e01",
+    "df_record_linkage_domain_pairs": "b4f49c4b9c989c1d16ab09541dbbc3a69650afd45fcdd444480530c480e012a8",
+    "df_record_linkage_totals": "8e46484197aa31fb2e94c912d14c71706ca475bc5948bc5e56df582654db3358",
+    "df_researcher_sector_cooccurrence": "f5f3cbfeb9b3b74aa0388d47edc314409d0b4967feda8bc9c432e6b8726e7ef8",
+    "df_researcher_sector_totals": "e8f9da34ebe3db6bf3f7f58feff8884b34a017c1ef7e39f19b1c4c6c417874a7",
+    "df_temporal_structure_by_year": "dc2f6cd6d4b34ace230e878fc3b4516ea2816e5bde95af0ee506a36d9b15ea60",
+    "df_temporal_structure_totals": "887d06294930fba812ef76948aa1129a8da4165c613cb91583c852ee9bb63cdc",
+    "df_thematic_a": "867129a75e112fc996fea529929ac8b481764945298c7b8f105c865033eba66e",
+    "df_thematic_a_totals": "c7c041da5127e243d9a4c85fe7e3928927b24bb0ef18196705fd40f4bfce03e6",
+    "df_thematic_c": "9c91d431a0fdd0c9e74779b97dcd144d7f3f0b780b8aa554958a31c672f6fda3",
+    "df_thematic_c_totals": "6cffef5c9a1ecd74cdcb8c61c66b2b3f6fe7bb44e6ed04aa2d2c04e3aa6c0ce7",
     "df_thematic_covid_tag_by_domain": "3deb99a9b561a44bc07c1b09d39d898b8830ad34ece820918efe5b921c19b5d8",
     "df_thematic_demographic_tag_by_domain": "7ac2e907eb2103bd9c2753c355fd6468a306c3c80fc1947c4807baaa9ff6a47a",
-    "df_domain_cooccurrence": "cc9837d12d7b0c505c5a05a7ab36ba913ccac767a27bbcffa83e0f6faa636208",
-    "df_latent_demand_cooccurrence": "a656276fa9c03a5567813ae528093398ef7be49b82cc77d6e64fd0d010491027",
-    "df_record_linkage_totals": "8e46484197aa31fb2e94c912d14c71706ca475bc5948bc5e56df582654db3358",
-    "df_collection_method_totals": "7df77356cf89e5d65d5599717e63d8cc3d1b7dd0da92cecc57b9f1c524e8d6b4",
-    "df_temporal_structure_totals": "887d06294930fba812ef76948aa1129a8da4165c613cb91583c852ee9bb63cdc",
-    "df_unit_totals": "5d3b212a543c6fa2602a17848c57a1feb4b1fa50284dcfc19d0a834e4a29b7f7",
-    "df_researcher_sector_totals": "e8f9da34ebe3db6bf3f7f58feff8884b34a017c1ef7e39f19b1c4c6c417874a7",
-    "df_record_linkage_by_year": "916e6d2ed531a9b42ba584d8050f45d8244a20433dc80f997c0d7163fafb3e01",
-    "df_record_linkage_by_quarter": "6219d7b7bedeb351e1657b0030b2a83c92afd919ddcc5ef654aa934ed1382a79",
-    "df_collection_method_by_year": "a7680bb1bc0b8e772b491499a8df96d648d0bbbc893663372b5e1ac8680cdd4b",
-    "df_temporal_structure_by_year": "dc2f6cd6d4b34ace230e878fc3b4516ea2816e5bde95af0ee506a36d9b15ea60",
+    "df_thematic_tag_by_year": "4ec2fb093e23c8af4387861a13948625618ebfee1928d334b070c92a92225913",
     "df_unit_by_year": "4698d9998b96939070e9664a9b3208e41c2047dd8ab899ec41b32b1d956e7e53",
-    "df_domain_record_linkage": "8e92b736780435ae13f0b31931866a70085b3f8ee839ac3c9cb3b99b21f98617",
-    "df_researcher_sector_cooccurrence": "f5f3cbfeb9b3b74aa0388d47edc314409d0b4967feda8bc9c432e6b8726e7ef8"
+    "df_unit_totals": "5d3b212a543c6fa2602a17848c57a1feb4b1fa50284dcfc19d0a834e4a29b7f7"
+  },
+  "year_selection": {
+    "year": 2024,
+    "records": 236,
+    "project_ids": 234,
+    "dataset_records": 236,
+    "institution_records": 233,
+    "thematic_records": 236,
+    "domain_label_total": 319,
+    "purpose_label_total": 261,
+    "tagged_records": 42,
+    "latent_no_linkage": 140
+  },
+  "domain_breadth_selection_coverage": {
+    "selected_records": 1385,
+    "dated_selected_records": 1385,
+    "undated_selected_records": 0,
+    "undated_omitted_records": 0,
+    "included_records": 1383,
+    "unmatched_classification": 0,
+    "missing_classification": 0,
+    "invalid_classification": 0,
+    "zero_substantive_domains": 2,
+    "unclear_only_substantive_domains": 2,
+    "explicit_empty_substantive_domains": 0
   }
 }
