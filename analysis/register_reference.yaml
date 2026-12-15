@@ -1308,6 +1308,19 @@ datasets:
     unit_of_observation: "individual"
     notes: "Longitudinal birth cohort."
 
+  - canonical: "Longitudinal Study of Young People in England Cohort 2 (LSYPE2)"
+    aliases:
+      - "Longitudinal Study of Young People in England Cohort 2 (LSYPE2)"
+    collection_method: "survey"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "individual"
+    notes: >
+      "Our Future": the Department for Education's second LSYPE cohort,
+      surveyed from 2013 (first register use 2026/179, UKDS Secure Access
+      edition 2013-2021). Codes follow the Millennium Cohort Study. Proposed
+      2026-12-15; not yet checked against the UKDS catalogue record, which
+      did not load.
+
   - canonical: "ONS Longitudinal Study (LS)"
     aliases:
       - "ONS Longitudinal Study (LS)"
@@ -1414,6 +1427,21 @@ datasets:
     unit_of_observation: "individual"
     notes: "Family key from dataset_family_for for MoJ justice person/case extracts; individual is the pragmatic single-label unit. Temporal is longitudinal: Data First enables analysis of 'user journeys, interactions, and outcomes across the justice system' following individuals/cases through court, prison, and probation records spanning 2011–2023."
     temporal_source: "https://www.gov.uk/guidance/ministry-of-justice-data-first"
+
+  - canonical: "Refugee Integration Outcomes (RIO) Cohort Study"
+    aliases:
+      - "Refugee Integration Outcomes (RIO) Cohort Study"
+    collection_method: "administrative"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "individual"
+    notes: >
+      ONS and Home Office study of refugees resettled in England and Wales
+      under VPRS and VCRS, 2015 to 2020 (first register use 2026/189). Core
+      content is linked administrative data from the Home Office, NHS England
+      and the General Register Office, with Census 2021 linkage; the cohort is
+      followed from resettlement to 2021. Codes follow Data First. Proposed
+      2026-12-15.
+    source: "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/articles/earlyintegrationoutcomesforrefugeesresettledinenglandandwales/2015to2021"
 
   - canonical: "AD|ARC"
     aliases:
@@ -1853,6 +1881,21 @@ datasets:
       is cross-sectional; area is the nearest permitted unit category.
     source: "https://serl.ac.uk/key-documents/reports/"
 
+  - canonical: "Smart Energy Research Lab Observatory Data"
+    aliases:
+      - "Smart Energy Research Lab Observatory Data"
+    collection_method: "administrative"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "household"
+    notes: >
+      Secure Access unit-level data (UKDS SN 8666; first register use
+      2026/200): daily and half-hourly smart-meter readings for a consented
+      panel of about 13,300 GB households recruited 2019-2021, with a short
+      household survey as context. Collection method follows the primary
+      content (operational meter records); distinct from the aggregate
+      Statistical Data product above. Proposed 2026-12-15.
+    source: "https://serl.ac.uk/researchers/"
+
   - canonical: "Working Lives of Teachers and Leaders Survey"
     aliases:
       - "Working Lives of Teachers and Leaders"
@@ -2195,6 +2238,15 @@ organisations:
     sectors: ["academic"]
     notes: "UK HEI."
     sector_source: "https://www.uwl.ac.uk/about-us"
+  - canonical: "Crest Advisory"
+    aliases: ["Crest Advisory"]
+    sectors: ["commercial"]
+    notes: >
+      Crime and justice consultancy (2026/176). Matched to Crest Advisory (UK)
+      Limited, a private limited company (Companies House 08181317, SIC 84240),
+      by name and activity; the firm's website does not state its company
+      number.
+    sector_source: "https://find-and-update.company-information.service.gov.uk/company/08181317"
   - canonical: "Université de Lille"
     aliases: ["Université de Lille", "Universite de Lille"]
     sectors: ["academic"]

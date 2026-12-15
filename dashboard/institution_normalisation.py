@@ -12,6 +12,9 @@ _DASH_TRANSLATION = str.maketrans({
     "\u2014": "-",
     "\u2015": "-",
     "\u2212": "-",
+    # Typographic apostrophes, as in "Queen\u2019s University Belfast" (2026/201).
+    "\u2018": "'",
+    "\u2019": "'",
 })
 _ZERO_WIDTH_RE = re.compile(r"[\u00ad\u200b\u200c\u200d\ufeff]")
 _MULTISPACE_RE = re.compile(r"\s+")
@@ -177,6 +180,14 @@ _ALIASES = {
     # the English Department for Education, which is also in this register.
     "dfe ni": "Department for the Economy (Northern Ireland)",
     "dfe (ni)": "Department for the Economy (Northern Ireland)",
+    "department for the economy (dfe) northern ireland": "Department for the Economy (Northern Ireland)",
+    # The University of Oxford's Department of Education (2026/192), not the
+    # Northern Ireland Department of Education.
+    "department of education, university of oxford": "University of Oxford",
+    # Research centre within the University of Nottingham (2026/193).
+    "university of nottingham (observatory for mathematical education)": "University of Nottingham",
+    # Register misspelling.
+    "university collge london": "University College London",
     # Accent-stripped spelling of the same French university (2026/158, 2026/169).
     "universite de lille": "Universit\u00e9 de Lille",
     # Registered charity; the register omits the apostrophe.
@@ -631,6 +642,7 @@ _INSTITUTION_SECTORS = {
     "Competition and Markets Authority (CMA)": "government",
     "Coventry University": "academic",
     "Cranfield University": "academic",
+    "Crest Advisory": "commercial",
     "DASCROSE Limited": "commercial",
     "Department for Business and Trade": "government",
     "Department for Business and Trade (DBT)": "government",
