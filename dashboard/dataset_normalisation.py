@@ -11,7 +11,14 @@ DATASET_PROVIDER_RE = re.compile(
         (?:
             # ONS and common spelling/case variants observed in the register.
             DEFRA,\s+Office\s+[Ff]or\s+[Nn]ational\s+Statistics|
-            Office\s+[Ff]or\s+[Nn]ational\s+Statistics|
+            # Joint headers first seen in the 2026-11-30 register.
+            HMRC;\s+Office\s+for\s+National\s+Statistics|
+            Home\s+Office,\s+Office\s+for\s+National\s+Statistics|
+            Department\s+of\s+Education;\s+Department\s+for\s+the\s+Economy;\s+NISRA|
+            # Only before its own Observatory product: "Smart Energy Research
+            # Lab: Statistical Data" elsewhere is a dataset title, not a header.
+            Smart\s+Energy\s+Research\s+Lab(?=:\s*Smart\s+Energy\s+Research\s+Lab\s+Observatory)|
+            (?<!HMRC;[ ])(?<!Home[ ]Office,[ ])Office\s+[Ff]or\s+[Nn]ational\s+Statistics|
             Office\s+of\s+National\s+Statistics|
             Offcie\s+for\s+National\s+Statistics|
 
@@ -23,7 +30,7 @@ DATASET_PROVIDER_RE = re.compile(
             Ofqual/[\u00ad\-]?DfE[\u00ad\-]?/UCAS|
 
             # Government departments, agencies, and common standalone abbreviations.
-            (?<!,[ ])Department\s+[Ff]or\s+[^:\n]{1,120}|
+            (?<!,[ ])(?<!Education;[ ])Department\s+[Ff]or\s+[^:\n]{1,120}|
             Department\s+of\s+Health\s+and\s+Social\s+Care|
             (?<!;[ ])(?<!and[ ])DfE(?=:)|
             DWP(?=:)|
@@ -52,7 +59,7 @@ DATASET_PROVIDER_RE = re.compile(
             UCAS|
             (?<!,[ ])University\s+and\s+Colleges\s+Admission\s+Service|
             (?<!-[ ])Northern\s+Ireland\s+[^:\n]{1,120}|
-            NISRA|
+            (?<!Economy;[ ])NISRA|
             (?<!Northern[ ]Ireland[ ])Statistics\s+and\s+Research\s+Agency|
             Intellectual\s+Property\s+Office|
             IPO|
@@ -542,11 +549,31 @@ DATASET_ALIASES = [
         re.compile(r"(?i)^smart energy research lab: statistical data$"),
         "Smart Energy Research Lab: Statistical Data",
     ),
+    # The unit-level household panel (UKDS SN 8666), distinct from the
+    # aggregate Statistical Data product above.
+    (
+        re.compile(r"(?i)^smart energy research lab observatory data$"),
+        "Smart Energy Research Lab Observatory Data",
+    ),
+    # "Our Future": DfE's second LSYPE cohort, not Next Steps (LSYPE1).
+    (
+        re.compile(r"(?i)^longitudinal study of young (?:people|persons) in england (?:2|cohort 2)$"),
+        "Longitudinal Study of Young People in England Cohort 2 (LSYPE2)",
+    ),
+    # ONS and Home Office linked-data study of resettled refugees.
+    (
+        re.compile(r"(?i)^refugee integration outcomes cohort study$"),
+        "Refugee Integration Outcomes (RIO) Cohort Study",
+    ),
     (re.compile(r"(?i)^workplace employment relations study$"), "Workplace Employment Relations Study (WERS)"),
     (re.compile(r"(?i)^interdepartmental business register$"), "Inter-Departmental Business Register (IDBR)"),
     (re.compile(r"(?i)^registered deaths$"), "Death Registrations"),
     (re.compile(r'(?i)^community innovation survey\s*"\s*united kingdom innovation survey\b.*$'), "UK Innovation Survey (UKIS)"),
     # -- LEO --
+    # Northern Ireland's LEO is a separate NISRA product (see LEO NI in the
+    # reference); it must not fall through to the England catch-all below.
+    (re.compile(r"(?i)^longitudinal education outcomes[\s-]*(?:northern ireland|ni)\b.*"), "Longitudinal Education Outcomes Northern Ireland (LEO NI)"),
+    (re.compile(r"(?i)^leo[\s-]*ni$"), "Longitudinal Education Outcomes Northern Ireland (LEO NI)"),
     (re.compile(r"(?i)^longitudinal education outcomes.*"), "Longitudinal Education Outcomes (LEO)"),
     (re.compile(r"(?i)^leo\b.*"), "Longitudinal Education Outcomes (LEO)"),
     # -- ASHE --
@@ -593,7 +620,7 @@ DATASET_ALIASES = [
     (re.compile(r"(?i)^quarterly a[cq]uisitions and disposals of capital assets survey"), "Quarterly Acquisitions and Disposals of Capital Assets Survey"),
     # -- Inter-Departmental Business Register --
     (re.compile(r"(?i)^longitudinal inter[- ]?departmental business register"), "Longitudinal Inter-Departmental Business Register"),
-    (re.compile(r"(?i)^linked trade-in-goods/inter[- ]?departmental business register$"), "Linked Trade-in-Goods/Inter-Departmental Business Register"),
+    (re.compile(r"(?i)^linked trade[- ]in[- ]goods/inter[- ]?departmental business register$"), "Linked Trade-in-Goods/Inter-Departmental Business Register"),
     (re.compile(r"(?i)^linked trade-in-goods/idbr dataset$"), "Linked Trade-in-Goods/IDBR"),
     # -- Annual Respondents Database --
     (re.compile(r"(?i)^annual respondents? database\s*(?:\(ARD\s*[X2x]\))?$"), "Annual Respondents Database"),
@@ -743,7 +770,18 @@ def _clean_title_text(raw: str) -> str:
 
 def _clean_datasets_text(raw: str) -> str:
     text = _repair_known_text_corruption(str(raw))
-    text = re.sub(r"\s*_x000D_\s*", " ", text, flags=re.IGNORECASE)
+    # _x000D_ is Excel's escaped carriage return: a line break between provider
+    # lines, as in the researcher cleaner. Read as a space, it joined two
+    # provider lines into one (2026/177, 2026/200).
+    text = re.sub(r"\s*_x000D_\s*(?=,)", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*_x000D_\s*", "\n", text, flags=re.IGNORECASE)
+    # UK Data Service catalogue titles end ", 2004-2022: Secure Access". The
+    # colon would otherwise read as a provider header (2026/179, 2026/200).
+    text = re.sub(
+        r"(?i),\s*\d{4}\s*[-–—]\s*\d{4}\s*:\s*Secure Access\b",
+        "",
+        text,
+    )
     text = _decode_html_entities(text)
     text = re.sub(r"<[^>]+>", " ", text)
     # In 2026/123 this is a dataset with a wave qualifier, not a provider
@@ -831,6 +869,8 @@ def _apply_systematic_normalisation(name: str) -> str:
     # below, so preserve the complete reviewed product title.
     if name.casefold() == "smart energy research lab: statistical data".casefold():
         return "Smart Energy Research Lab: Statistical Data"
+    if name.casefold() == "smart energy research lab observatory data":
+        return "Smart Energy Research Lab Observatory Data"
 
     name = re.sub(
         r"\s*-\s*(UK|GB|Great Britain|England|England and Wales|Wales|Scotland|Northern Ireland)\s*$",
@@ -875,6 +915,7 @@ def _apply_systematic_normalisation(name: str) -> str:
 
     name = re.sub(r"(?i)\bCovid[\s-]*19\b", "COVID-19", name)
     name = re.sub(r"(?i)\bE[\s-]+[Cc]ommerce\b", "E-Commerce", name)
+    name = re.sub(r"\bPopulationSurvey\b", "Population Survey", name)
     name = name.replace("Developement", "Development")
     name = name.replace("Probabation", "Probation")
     name = re.sub(r"\bAquisitions\b", "Acquisitions", name)
@@ -1089,6 +1130,8 @@ def dataset_family_for(canonical_name: str) -> str | None:
     ):
         return "ASHE"
 
+    if lowered.startswith("longitudinal education outcomes northern ireland"):
+        return None
     if lowered.startswith("longitudinal education outcomes"):
         return "LEO"
 

@@ -129,6 +129,17 @@ linked_products_rule:
     - >
       GUIE mirrors the GRADE edge case in the opposite direction: Census is a
       population-origin source, so the education-Census product is cross-domain.
+    - >
+      LEO NI is not England LEO. Longitudinal Education Outcomes Northern
+      Ireland is a separate NISRA product (DE, DfE NI and NISRA RSU) linking
+      only education and training records - school census, attendance, school
+      leavers, exams, further and higher education, and training and
+      apprenticeship records. NISRA states that employment, earnings and
+      benefits data are only expected in future phases, so its component-domain
+      union is Education & Skills alone and the derived span is within-domain,
+      whereas England LEO is cross-domain through its HMRC and DWP links. It is
+      also not EOL: NISRA describes EOL as LEO NI's first stage, built from DE
+      sources only. Decided 2026-12-15; revisit when LEO NI adds earnings data.
 
 dataset_collection_method_rule:
   rule: >
@@ -998,6 +1009,39 @@ linked_products:
     component_datasets_verified: true
     component_datasets_source: "https://www.nisra.gov.uk/support/administrative-data-research-northern-ireland-adr-ni-themed-datasets/education-outcomes ; https://www.adruk.org/data-access/flagship-datasets/education-outcomes-linkage-2018/19/"
 
+  - canonical: "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    status: "standing"
+    available_from: null
+    discontinued_date: null
+    availability_date: "2026-Q4"
+    availability_basis: "bounded_by_first_use"
+    availability_source: null
+    availability_note: "No launch or availability date is published. Bounded by first register use (2026/161, accredited 19 October 2026). NISRA's LEO NI documents page is dated 24 November 2026, after that use."
+    aliases:
+      - "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    component_domains:
+      - "Education & Skills"
+    notes: >
+      Northern Ireland's LEO, developed by the Department of Education, the
+      Department for the Economy and NISRA's Research Support Unit; accessed in
+      the NISRA secure environment or the ONS SRS. Listed in the ADR UK
+      flagship catalogue for Northern Ireland, so not an ADR England flagship.
+      Distinct from England LEO (no earnings or benefits data yet) and from
+      EOL (its first stage). See the LEO NI edge case under
+      linked_products_rule.
+    component_datasets:
+      - dataset: "DE School Census, Attendance, School Leavers Survey and Exams Database"
+        domain_reading: "Education & Skills"
+        reason: "school pupil and attainment administrative records."
+      - dataset: "DfE NI Further Education and Higher Education records"
+        domain_reading: "Education & Skills"
+        reason: "further and higher education learner records."
+      - dataset: "DfE NI Training for Success, Skills for Life and Work and ApprenticeshipsNI"
+        domain_reading: "Education & Skills"
+        reason: "training and apprenticeship participation records are education and skills objects."
+    component_datasets_verified: true
+    component_datasets_source: "https://www.nisra.gov.uk/support/administrative-data-research-northern-ireland-adr-ni-themed-datasets/longitudinal-education ; https://www.adruk.org/data-access/flagship-datasets/dataset/education-outcomes-linkage-2018/19/"
+
   - canonical: "COVID-19 Infection Survey linked to NHS Test and Trace - England"
     status: "discontinued"
     available_from: null
@@ -1308,6 +1352,19 @@ datasets:
     unit_of_observation: "individual"
     notes: "Longitudinal birth cohort."
 
+  - canonical: "Longitudinal Study of Young People in England Cohort 2 (LSYPE2)"
+    aliases:
+      - "Longitudinal Study of Young People in England Cohort 2 (LSYPE2)"
+    collection_method: "survey"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "individual"
+    notes: >
+      "Our Future": the Department for Education's second LSYPE cohort,
+      surveyed from 2013 (first register use 2026/179, UKDS Secure Access
+      edition 2013-2021). Codes follow the Millennium Cohort Study. Proposed
+      2026-12-15; not yet checked against the UKDS catalogue record, which
+      did not load.
+
   - canonical: "ONS Longitudinal Study (LS)"
     aliases:
       - "ONS Longitudinal Study (LS)"
@@ -1406,6 +1463,15 @@ datasets:
     unit_of_observation: "individual"
     notes: "Education Outcomes Linkage for Northern Ireland; person-level education administrative linkage."
 
+  - canonical: "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    aliases:
+      - "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    collection_method: "administrative"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "individual"
+    notes: "Person-level linkage of Northern Ireland education, training and apprenticeship administrative records (about 540,000 individuals, 2016/17-2023/24)."
+    source: "https://www.nisra.gov.uk/support/administrative-data-research-northern-ireland-adr-ni-themed-datasets/longitudinal-education"
+
   - canonical: "Data First"
     aliases:
       - "Data First"
@@ -1414,6 +1480,21 @@ datasets:
     unit_of_observation: "individual"
     notes: "Family key from dataset_family_for for MoJ justice person/case extracts; individual is the pragmatic single-label unit. Temporal is longitudinal: Data First enables analysis of 'user journeys, interactions, and outcomes across the justice system' following individuals/cases through court, prison, and probation records spanning 2011–2023."
     temporal_source: "https://www.gov.uk/guidance/ministry-of-justice-data-first"
+
+  - canonical: "Refugee Integration Outcomes (RIO) Cohort Study"
+    aliases:
+      - "Refugee Integration Outcomes (RIO) Cohort Study"
+    collection_method: "administrative"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "individual"
+    notes: >
+      ONS and Home Office study of refugees resettled in England and Wales
+      under VPRS and VCRS, 2015 to 2020 (first register use 2026/189). Core
+      content is linked administrative data from the Home Office, NHS England
+      and the General Register Office, with Census 2021 linkage; the cohort is
+      followed from resettlement to 2021. Codes follow Data First. Proposed
+      2026-12-15.
+    source: "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/articles/earlyintegrationoutcomesforrefugeesresettledinenglandandwales/2015to2021"
 
   - canonical: "AD|ARC"
     aliases:
@@ -1853,6 +1934,21 @@ datasets:
       is cross-sectional; area is the nearest permitted unit category.
     source: "https://serl.ac.uk/key-documents/reports/"
 
+  - canonical: "Smart Energy Research Lab Observatory Data"
+    aliases:
+      - "Smart Energy Research Lab Observatory Data"
+    collection_method: "administrative"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "household"
+    notes: >
+      Secure Access unit-level data (UKDS SN 8666; first register use
+      2026/200): daily and half-hourly smart-meter readings for a consented
+      panel of about 13,300 GB households recruited 2019-2021, with a short
+      household survey as context. Collection method follows the primary
+      content (operational meter records); distinct from the aggregate
+      Statistical Data product above. Proposed 2026-12-15.
+    source: "https://serl.ac.uk/researchers/"
+
   - canonical: "Working Lives of Teachers and Leaders Survey"
     aliases:
       - "Working Lives of Teachers and Leaders"
@@ -2195,6 +2291,15 @@ organisations:
     sectors: ["academic"]
     notes: "UK HEI."
     sector_source: "https://www.uwl.ac.uk/about-us"
+  - canonical: "Crest Advisory"
+    aliases: ["Crest Advisory"]
+    sectors: ["commercial"]
+    notes: >
+      Crime and justice consultancy (2026/176). Matched to Crest Advisory (UK)
+      Limited, a private limited company (Companies House 08181317, SIC 84240),
+      by name and activity; the firm's website does not state its company
+      number.
+    sector_source: "https://find-and-update.company-information.service.gov.uk/company/08181317"
   - canonical: "Université de Lille"
     aliases: ["Université de Lille", "Universite de Lille"]
     sectors: ["academic"]

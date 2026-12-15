@@ -842,7 +842,11 @@
         },
         {
           "value": "Longitudinal Education Outcomes (LEO)",
-          "count": 129
+          "count": 128
+        },
+        {
+          "value": "Longitudinal Education Outcomes Northern Ireland (LEO NI)",
+          "count": 1
         },
         {
           "value": "Longitudinal Inter-Departmental Business Register",
@@ -3644,7 +3648,11 @@
         },
         {
           "value": "Longitudinal Education Outcomes (LEO)",
-          "count": 129
+          "count": 128
+        },
+        {
+          "value": "Longitudinal Education Outcomes Northern Ireland (LEO NI)",
+          "count": 1
         },
         {
           "value": "Longitudinal Inter-Departmental Business Register",
@@ -5728,11 +5736,11 @@
         },
         {
           "value": "Cross-domain",
-          "count": 300
+          "count": 299
         },
         {
           "value": "Within-domain",
-          "count": 104
+          "count": 105
         }
       ],
       "collection_method": [
