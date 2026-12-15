@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 
@@ -32,6 +34,27 @@ ARCHIVED_REDCAP_TESTS = {
     "test_preregistration_manifest_integrity.py::test_manifest_artifact_bytes_match_recorded_identity[RED-038]",
     "test_preregistration_manifest_integrity.py::test_paths_ownership_and_tracked_preregistration_coverage",
 }
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def pytest_ignore_collect(collection_path, config):
+    """Leave the archived REDCap build tests out of the run when their inputs are absent.
+
+    These modules are preregistered artifacts (see preregistration_artifact_manifest.csv),
+    so they stay in the tree byte-for-byte. Without the archived inputs every test in
+    them would only be reported as skipped; they are not collected instead. They run
+    again once local copies are restored, and --require-private still fails on the
+    missing inputs.
+    """
+    if collection_path.name not in ARCHIVED_REDCAP_MODULES:
+        return None
+    if config.getoption("--require-private"):
+        return None
+    if all((ROOT / relative).is_file() for relative in ARCHIVED_REDCAP_INPUTS):
+        return None
+    return True
 
 
 def pytest_collection_modifyitems(items):

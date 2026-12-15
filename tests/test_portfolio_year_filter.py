@@ -135,10 +135,12 @@ def test_both_tabs_use_same_full_register_options_and_independent_state():
     explorer_slider = _component_by_id(explorer, "browse-accreditation-year-filter")
     portfolio_slider = _component_by_id(portfolio, "portfolio-accreditation-year-filter")
 
+    bounds = year_range(registry.df_all)
     assert explorer_slider.id != portfolio_slider.id
-    assert explorer_slider.min == portfolio_slider.min == 2019
-    assert explorer_slider.max == portfolio_slider.max == 2026
-    assert explorer_slider.value == portfolio_slider.value == [2019, 2026]
+    assert explorer_slider.min == portfolio_slider.min == bounds.minimum
+    assert explorer_slider.max == portfolio_slider.max == bounds.maximum
+    assert explorer_slider.value == portfolio_slider.value == [bounds.minimum, bounds.maximum]
+    assert BASELINE["contract"]["default_year_range"] == [bounds.minimum, bounds.maximum]
     assert explorer_slider.marks == portfolio_slider.marks
     assert getattr(explorer_slider, "persistence", None) is None
     assert getattr(portfolio_slider, "persistence", None) is None
