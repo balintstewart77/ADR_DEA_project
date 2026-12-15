@@ -2868,7 +2868,7 @@
         },
         {
           "value": "Annual Business Survey (ABS)",
-          "count": 239
+          "count": 240
         },
         {
           "value": "Annual Business Survey - GB Annual Survey of Hours and Earnings",
@@ -2880,11 +2880,11 @@
         },
         {
           "value": "Annual Foreign Direct Investment Survey",
-          "count": 23
+          "count": 24
         },
         {
           "value": "Annual Gas and Electricity Consumption at Meter Level",
-          "count": 4
+          "count": 5
         },
         {
           "value": "Annual Inquiry into Foreign Direct Investment",
@@ -2892,11 +2892,11 @@
         },
         {
           "value": "Annual International Trade in Services",
-          "count": 10
+          "count": 11
         },
         {
           "value": "Annual Population Survey (APS)",
-          "count": 181
+          "count": 182
         },
         {
           "value": "Annual Population Survey Household",
@@ -2904,7 +2904,7 @@
         },
         {
           "value": "Annual Population Survey Longitudinal",
-          "count": 6
+          "count": 7
         },
         {
           "value": "Annual Population Survey Persons",
@@ -2948,7 +2948,7 @@
         },
         {
           "value": "Annual Survey of Hours and Earnings linked to Census 2011",
-          "count": 25
+          "count": 26
         },
         {
           "value": "Annual Survey of Hours and Earnings linked to Census 2011 England and Wales",
@@ -2956,11 +2956,11 @@
         },
         {
           "value": "Annual Survey of Hours and Earnings linked to Migrant Worker Scan",
-          "count": 1
+          "count": 2
         },
         {
           "value": "Annual Survey of Hours and Earnings linked to PAYE and Self-Assessment",
-          "count": 10
+          "count": 11
         },
         {
           "value": "Annual Survey of Hours and Earnings llinked to PAYE and Self-Assessment",
@@ -3056,7 +3056,7 @@
         },
         {
           "value": "Business Structure Database (BSD)",
-          "count": 293
+          "count": 294
         },
         {
           "value": "Business Structure Database - UK Annual Survey of Hours and Earnings - GB Annual Population Survey - UK Annual International Trade in Services",
@@ -3364,7 +3364,7 @@
         },
         {
           "value": "Crime Survey for England and Wales (CSEW)",
-          "count": 42
+          "count": 43
         },
         {
           "value": "Cross Government Income Administrative Dataset (CGIAD)",
@@ -3384,7 +3384,7 @@
         },
         {
           "value": "Death Registrations Finalised",
-          "count": 8
+          "count": 10
         },
         {
           "value": "Death Registrations in England and Wales",
@@ -3424,7 +3424,7 @@
         },
         {
           "value": "E-Commerce Business Survey",
-          "count": 1
+          "count": 2
         },
         {
           "value": "E-Commerce Survey",
@@ -3444,7 +3444,7 @@
         },
         {
           "value": "Education and Child Health Insights from Linked Data (ECHILD)",
-          "count": 47
+          "count": 48
         },
         {
           "value": "Effects of Taxes and Benefits on Household Income",
@@ -3508,7 +3508,7 @@
         },
         {
           "value": "Family Resources Survey",
-          "count": 8
+          "count": 9
         },
         {
           "value": "Financial Assets and Liabilities Survey",
@@ -3528,7 +3528,7 @@
         },
         {
           "value": "GRading and Admissions Data England (GRADE)",
-          "count": 13
+          "count": 15
         },
         {
           "value": "General Household Survey",
@@ -3668,11 +3668,11 @@
         },
         {
           "value": "Linked Trade-in-Goods/Inter-Departmental Business Register",
-          "count": 20
+          "count": 21
         },
         {
           "value": "Living Costs and Food Survey (LCF)",
-          "count": 41
+          "count": 42
         },
         {
           "value": "Longitudinal Business Database",
@@ -3684,11 +3684,11 @@
         },
         {
           "value": "Longitudinal Education Outcomes (LEO)",
-          "count": 128
+          "count": 132
         },
         {
           "value": "Longitudinal Education Outcomes Northern Ireland (LEO NI)",
-          "count": 1
+          "count": 3
         },
         {
           "value": "Longitudinal Inter-Departmental Business Register",
@@ -3708,7 +3708,7 @@
         },
         {
           "value": "Longitudinal Study of Young People in England Cohort 2 (LSYPE2)",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Longitudinal Study of young people in England",
@@ -3948,7 +3948,7 @@
         },
         {
           "value": "ONS Longitudinal Study (LS)",
-          "count": 59
+          "count": 60
         },
         {
           "value": "ONS Longitudinal Study 1971",
@@ -4036,7 +4036,7 @@
         },
         {
           "value": "Refugee Integration Outcomes (RIO) Cohort Study",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Registration and Population Interaction Database (RAPID)",
@@ -4084,7 +4084,7 @@
         },
         {
           "value": "Smart Energy Research Lab Observatory Data",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Smart Energy Research Lab: Statistical Data",
@@ -4124,7 +4124,7 @@
         },
         {
           "value": "Telephone-operated Crime Survey for England and Wales",
-          "count": 0
+          "count": 1
         },
         {
           "value": "The Second Longitudinal Study of Young People in England",
@@ -4294,11 +4294,11 @@
         },
         {
           "value": "Department for Business, Energy and Industrial Strategy (BEIS)",
-          "count": 53
+          "count": 54
         },
         {
           "value": "Department for Education (DfE)",
-          "count": 73
+          "count": 77
         },
         {
           "value": "Department for Environment, Food & Rural Affairs (DEFRA)",
@@ -4314,11 +4314,11 @@
         },
         {
           "value": "Department for Work and Pensions (DWP)",
-          "count": 5
+          "count": 6
         },
         {
           "value": "Department of Education; Department for the Economy; NISRA",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Department of Health and Social Care (DHSC)",
@@ -4326,7 +4326,7 @@
         },
         {
           "value": "DfE, DWP and HMRC",
-          "count": 90
+          "count": 91
         },
         {
           "value": "DfE, DWP, HMRC and Scottish Government",
@@ -4338,15 +4338,15 @@
         },
         {
           "value": "HM Revenue and Customs (HMRC)",
-          "count": 2
+          "count": 4
         },
         {
           "value": "HM Revenue and Customs (HMRC); Office for National Statistics (ONS)",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Home Office, ONS",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Institute for Social and Economic Research",
@@ -4374,7 +4374,7 @@
         },
         {
           "value": "NHS; DfE",
-          "count": 45
+          "count": 46
         },
         {
           "value": "NHSD / University of Oxford",
@@ -4390,7 +4390,7 @@
         },
         {
           "value": "Northern Ireland Statistics and Research Agency (NISRA)",
-          "count": 24
+          "count": 25
         },
         {
           "value": "Nursing and Midwifery Council",
@@ -4438,7 +4438,7 @@
         },
         {
           "value": "Office for National Statistics (ONS)",
-          "count": 987
+          "count": 996
         },
         {
           "value": "Office of Qualifications and Examinations Regulation (Ofqual)",
@@ -4462,7 +4462,7 @@
         },
         {
           "value": "Smart Energy Research Lab",
-          "count": 0
+          "count": 1
         },
         {
           "value": "UK Data Service (UKDS)",
@@ -4474,7 +4474,7 @@
         },
         {
           "value": "Universities and Colleges Admissions Service (UCAS)",
-          "count": 23
+          "count": 25
         },
         {
           "value": "University of Leicester",
@@ -4656,7 +4656,7 @@
         },
         {
           "value": "Crest Advisory",
-          "count": 0
+          "count": 1
         },
         {
           "value": "Cyber Monitoring Centre",
@@ -4696,7 +4696,7 @@
         },
         {
           "value": "Department for the Economy (Northern Ireland)",
-          "count": 2
+          "count": 3
         },
         {
           "value": "Department of Health (Northern Ireland)",
@@ -4788,7 +4788,7 @@
         },
         {
           "value": "Frontier Economics Ltd",
-          "count": 24
+          "count": 25
         },
         {
           "value": "Georgetown University",
@@ -4852,7 +4852,7 @@
         },
         {
           "value": "Home Office",
-          "count": 2
+          "count": 3
         },
         {
           "value": "ICF International",
@@ -4872,7 +4872,7 @@
         },
         {
           "value": "Imperial College London",
-          "count": 17
+          "count": 18
         },
         {
           "value": "Incomes Data Research",
@@ -4948,7 +4948,7 @@
         },
         {
           "value": "King's College London (KCL)",
-          "count": 35
+          "count": 37
         },
         {
           "value": "King's Fund",
@@ -4964,7 +4964,7 @@
         },
         {
           "value": "Lancaster University",
-          "count": 19
+          "count": 20
         },
         {
           "value": "Lancaster University Management School",
@@ -5000,7 +5000,7 @@
         },
         {
           "value": "London School of Hygiene and Tropical Medicine (LSHTM)",
-          "count": 14
+          "count": 15
         },
         {
           "value": "Loughborough University",
@@ -5036,7 +5036,7 @@
         },
         {
           "value": "Migration Advisory Committee",
-          "count": 1
+          "count": 2
         },
         {
           "value": "Ministry of Justice (MoJ)",
@@ -5108,7 +5108,7 @@
         },
         {
           "value": "Northern Ireland Statistics and Research Agency (NISRA)",
-          "count": 7
+          "count": 8
         },
         {
           "value": "Northumbria University",
@@ -5144,7 +5144,7 @@
         },
         {
           "value": "Office for National Statistics (ONS)",
-          "count": 47
+          "count": 48
         },
         {
           "value": "Office of the Victims' Commissioner for England and Wales",
@@ -5208,11 +5208,11 @@
         },
         {
           "value": "Queen Mary University of London",
-          "count": 17
+          "count": 18
         },
         {
           "value": "Queen's University Belfast",
-          "count": 21
+          "count": 22
         },
         {
           "value": "Queen's University Belfast Management, School",
@@ -5388,7 +5388,7 @@
         },
         {
           "value": "University College London (UCL)",
-          "count": 132
+          "count": 133
         },
         {
           "value": "University of Aberdeen",
@@ -5404,11 +5404,11 @@
         },
         {
           "value": "University of Bath",
-          "count": 24
+          "count": 26
         },
         {
           "value": "University of Birmingham",
-          "count": 17
+          "count": 18
         },
         {
           "value": "University of Brighton",
@@ -5416,7 +5416,7 @@
         },
         {
           "value": "University of Bristol",
-          "count": 31
+          "count": 32
         },
         {
           "value": "University of California",
@@ -5456,7 +5456,7 @@
         },
         {
           "value": "University of Exeter",
-          "count": 17
+          "count": 18
         },
         {
           "value": "University of Florida",
@@ -5464,7 +5464,7 @@
         },
         {
           "value": "University of Glasgow",
-          "count": 10
+          "count": 11
         },
         {
           "value": "University of Greenwich",
@@ -5496,7 +5496,7 @@
         },
         {
           "value": "University of Liverpool",
-          "count": 21
+          "count": 22
         },
         {
           "value": "University of London",
@@ -5516,11 +5516,11 @@
         },
         {
           "value": "University of Nottingham",
-          "count": 25
+          "count": 26
         },
         {
           "value": "University of Oxford",
-          "count": 54
+          "count": 56
         },
         {
           "value": "University of Oxford - Sociology",
@@ -5548,7 +5548,7 @@
         },
         {
           "value": "University of Sheffield",
-          "count": 35
+          "count": 36
         },
         {
           "value": "University of South Wales",
@@ -5564,7 +5564,7 @@
         },
         {
           "value": "University of Stirling",
-          "count": 5
+          "count": 6
         },
         {
           "value": "University of Strathclyde",
@@ -5580,7 +5580,7 @@
         },
         {
           "value": "University of Sussex",
-          "count": 19
+          "count": 20
         },
         {
           "value": "University of Texas",
@@ -5604,7 +5604,7 @@
         },
         {
           "value": "University of York",
-          "count": 13
+          "count": 14
         },
         {
           "value": "University of the West of England",
@@ -5666,11 +5666,11 @@
         },
         {
           "value": "Northern Ireland Statistics and Research Agency (NISRA)",
-          "count": 24
+          "count": 26
         },
         {
           "value": "ONS Secure Research Service (SRS)",
-          "count": 1072
+          "count": 1088
         },
         {
           "value": "SAIL Databank",
@@ -5678,7 +5678,7 @@
         },
         {
           "value": "UK Data Service (UKDS)",
-          "count": 193
+          "count": 195
         },
         {
           "value": "eDRIS",
@@ -5688,11 +5688,11 @@
       "domain": [
         {
           "value": "Business & Productivity",
-          "count": 389
+          "count": 390
         },
         {
           "value": "Crime & Justice",
-          "count": 83
+          "count": 85
         },
         {
           "value": "Data Infrastructure & Methodology",
@@ -5700,35 +5700,35 @@
         },
         {
           "value": "Education & Skills",
-          "count": 275
+          "count": 282
         },
         {
           "value": "Environment & Agriculture",
-          "count": 80
+          "count": 82
         },
         {
           "value": "Health & Social Care",
-          "count": 279
+          "count": 284
         },
         {
           "value": "Housing & Planning",
-          "count": 49
+          "count": 51
         },
         {
           "value": "Labour Market & Employment",
-          "count": 467
+          "count": 473
         },
         {
           "value": "Migration & Demographics",
-          "count": 74
+          "count": 76
         },
         {
           "value": "Poverty, Wealth & Living Standards",
-          "count": 103
+          "count": 105
         },
         {
           "value": "Public Finance & Taxation",
-          "count": 32
+          "count": 34
         },
         {
           "value": "Unclear from Register Entry",
@@ -5742,15 +5742,15 @@
         },
         {
           "value": 1,
-          "count": 881
+          "count": 891
         },
         {
           "value": 2,
-          "count": 474
+          "count": 483
         },
         {
           "value": 3,
-          "count": 27
+          "count": 28
         },
         {
           "value": 4,
@@ -5760,23 +5760,23 @@
       "purpose": [
         {
           "value": "Descriptive Monitoring",
-          "count": 449
+          "count": 454
         },
         {
           "value": "Life-Course / Trajectory Analysis",
-          "count": 106
+          "count": 109
         },
         {
           "value": "Methodological / Infrastructure Research",
-          "count": 127
+          "count": 128
         },
         {
           "value": "Outcome Tracking",
-          "count": 515
+          "count": 522
         },
         {
           "value": "Policy Evaluation / Impact Analysis",
-          "count": 271
+          "count": 276
         },
         {
           "value": "Risk Prediction / Early Identification",
@@ -5784,7 +5784,7 @@
         },
         {
           "value": "Service Interaction / Systems Analysis",
-          "count": 38
+          "count": 40
         },
         {
           "value": "Unclear from Register Entry",
@@ -5794,7 +5794,7 @@
       "tag": [
         {
           "value": "Demographic disparities / equity tag",
-          "count": 187
+          "count": 192
         },
         {
           "value": "COVID-19 & Pandemic",
@@ -5804,67 +5804,67 @@
       "record_linkage": [
         {
           "value": "No record linkage",
-          "count": 981
+          "count": 988
         },
         {
           "value": "Cross-domain",
-          "count": 299
+          "count": 306
         },
         {
           "value": "Within-domain",
-          "count": 105
+          "count": 111
         }
       ],
       "collection_method": [
         {
           "value": "administrative",
-          "count": 660
+          "count": 674
         },
         {
           "value": "survey",
-          "count": 1006
+          "count": 1016
         }
       ],
       "temporal_structure": [
         {
           "value": "cross-sectional",
-          "count": 988
+          "count": 995
         },
         {
           "value": "longitudinal",
-          "count": 635
+          "count": 650
         }
       ],
       "unit": [
         {
           "value": "area",
-          "count": 24
+          "count": 25
         },
         {
           "value": "business",
-          "count": 482
+          "count": 483
         },
         {
           "value": "household",
-          "count": 177
+          "count": 179
         },
         {
           "value": "individual",
-          "count": 1041
+          "count": 1059
         }
       ],
       "researcher_sector": [
         {
           "value": "academic",
-          "count": 1016
+          "count": 1032
         },
         {
           "value": "commercial",
-          "count": 156
+          "count": 158
         },
         {
           "value": "government",
-          "count": 200
+          "count": 202
         },
         {
           "value": "third-sector",
@@ -5872,7 +5872,7 @@
         },
         {
           "value": "unclassified",
-          "count": 13
+          "count": 14
         }
       ]
     }

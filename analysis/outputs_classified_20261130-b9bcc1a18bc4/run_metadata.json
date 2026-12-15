@@ -1,0 +1,28 @@
+{
+  "created_at_utc": "2026-12-15T11:32:03.536870+00:00",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "prompt_version": "dict-1.0-rc2",
+  "taxonomy_version": "dict-1.0-rc2",
+  "cache_schema_version": 6,
+  "n_projects": 1405,
+  "seed_cache_entries": 1385,
+  "fresh_api_classifications": 20,
+  "api_batches": 2,
+  "api_batch_sizes": [
+    10,
+    10
+  ],
+  "final_cache_entries": 1405,
+  "output_dir": "analysis/outputs_classified_20261130-b9bcc1a18bc4",
+  "prompt_cache_observed": {
+    "cache_creation_input_tokens": 9139,
+    "cache_read_input_tokens": 9139,
+    "reuse_batches": 1
+  },
+  "usage_note": "Prompt-cache token counts are summed from the responses this run observed. Complete per-response input/output token usage is not persisted, so no total token count or cost is asserted here.",
+  "source_register": "register_snapshots/b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b/canonical.csv",
+  "anthropic_sdk_version": "0.86.0",
+  "run_type": "incremental_register_refresh",
+  "seed_classification_csv": "analysis/outputs_classified_20261021-9030a288f445/layer_classifications.csv"
+}
