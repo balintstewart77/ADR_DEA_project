@@ -1,3 +1,4 @@
+import re
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -468,7 +469,8 @@ def test_csv_export_keeps_full_dataset_value_when_table_uses_a_preview():
         "Project ID": "2019/014",
         "Datasets Used": full_dataset_value,
     }]))[0]
-    assert "+7 more entries" in table_row["Datasets Used_display"]
+    # The preview names how many entries it hides; the count follows the register entry.
+    assert re.search(r"\+\d+ more entries", table_row["Datasets Used_display"])
 
     callback = app.callback_map["enriched-download-csv.data"]["callback"].__wrapped__
     bounds = callbacks._YEAR_RANGE

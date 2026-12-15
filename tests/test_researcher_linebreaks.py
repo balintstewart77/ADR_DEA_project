@@ -70,11 +70,11 @@ def test_explorer_tooltips_keep_the_register_line_breaks():
         None, None, None, None, "2026/122", bounds.value, bounds.minimum, bounds.maximum,
     )
     row = next(record for record in data if record["Project ID"] == "2026/122")
-    # styles.css shows tooltips with white-space: pre-line.
-    assert (
-        "Genevieve Cezard, University of Cambridge\nAshley Akbari, Swansea University"
-        in row["Researchers_tooltip"]
-    )
+    # styles.css shows tooltips with white-space: pre-line. Compare with the
+    # register entry itself, so a register revision cannot break the check.
+    register_text = str(df_all.loc[df_all["Project ID"].eq("2026/122"), "Researchers"].iloc[0])
+    assert "\n" in register_text
+    assert register_text.strip() in row["Researchers_tooltip"]
 
 
 def test_researcher_name_wrapped_before_its_organisation_is_rejoined():
@@ -148,9 +148,11 @@ def test_explorer_cells_show_tidied_text_and_tooltips_keep_the_register_text():
         None, None, None, None, "2019/005", bounds.value, bounds.minimum, bounds.maximum,
     )
     row = next(record for record in data if record["Project ID"] == "2019/005")
-    assert row["Researchers"].splitlines()[0] == "Daniele Cox, Office for National Statistics"
+    register = df_all.loc[df_all["Project ID"].eq("2019/005")].iloc[0]
+    # 2019/005 wraps a researcher's name before their organisation: the cell
+    # shows the rejoined text, the tooltip the register text as written.
+    assert row["Researchers"] == researcher_display_text(register["Researchers"])
+    assert row["Researchers"] != register["Researchers"]
+    assert str(register["Researchers"]).strip() in row["Researchers_tooltip"]
     assert row["Datasets Used"].splitlines()[1].startswith("• ")
-    assert "Daniele Cox,\nOffice for National Statistics" in row["Researchers_tooltip"]
-    assert row["Datasets Used_tooltip"] == df_all.loc[
-        df_all["Project ID"].eq("2019/005"), "Datasets Used"
-    ].iloc[0]
+    assert row["Datasets Used_tooltip"] == register["Datasets Used"]

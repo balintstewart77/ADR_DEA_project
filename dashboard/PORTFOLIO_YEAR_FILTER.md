@@ -64,6 +64,9 @@ The compact pre-change regression baseline is
 `tests/fixtures/portfolio_analysis_prechange_baseline.json`. It records the
 input identity, headline values, chart-eligibility totals, yearly series, and
 canonical hashes of the numeric figure/table payloads at the original defaults.
+The values follow the register the dashboard loads: the weekly register refresh
+rewrites the fixture with `python -m scripts.regenerate_dashboard_baselines`,
+and the refresh pull request shows which outputs moved.
 Provider and product filters affect selected numerators, never the calendar
 window or historical anchors. Adoption curves enumerate every year or quarter
 intersecting the explicit window, retain eligible zero-use periods after
