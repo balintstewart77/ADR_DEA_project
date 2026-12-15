@@ -7,8 +7,19 @@ the dataset rules in analysis/register_reference.yaml.
 import pytest
 import yaml
 
-from analysis.derive_register_properties import REFERENCE_PATH
-from dashboard.dataset_normalisation import _clean_datasets_text, normalise_dataset_name
+from analysis.derive_register_properties import (
+    REFERENCE_PATH,
+    build_indexes,
+    linkage_span_for_domains,
+    load_reference,
+    lookup_dataset_record,
+    match_linked_products,
+)
+from dashboard.dataset_normalisation import (
+    _clean_datasets_text,
+    dataset_family_for,
+    normalise_dataset_name,
+)
 from dashboard.institution_normalisation import (
     _normalise_institution,
     institution_sector_for,
@@ -95,3 +106,41 @@ def test_data_service_catalogue_suffix_is_not_a_provider_header():
 ])
 def test_joint_provider_headers_stay_on_one_line(header):
     assert _clean_datasets_text(f"{header}: Some Dataset") == f"{header}: Some Dataset"
+
+
+LEO_NI = "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+LEO_ENGLAND = "Longitudinal Education Outcomes (LEO)"
+
+
+@pytest.mark.parametrize("raw", [
+    "Longitudinal Education Outcomes Northern Ireland (LEO NI)",  # 2026/161, 2026/201
+    "Longitudinal Education Outcomes Northern Ireland",  # 2026/198
+    "LEO NI",
+])
+def test_northern_ireland_leo_is_not_england_leo(raw):
+    assert normalise_dataset_name(raw) == LEO_NI
+    assert dataset_family_for(LEO_NI) is None
+
+
+@pytest.mark.parametrize("raw", [
+    "Longitudinal Education Outcomes",
+    "LEO",
+    "Longitudinal Education Outcomes Iteration 2",
+])
+def test_england_leo_spellings_unchanged(raw):
+    assert normalise_dataset_name(raw) == LEO_ENGLAND
+    assert dataset_family_for(LEO_ENGLAND) == "LEO"
+
+
+def test_leo_ni_is_a_within_domain_linked_product_outside_adr_england():
+    # Education and training records only; NISRA expects earnings and
+    # benefits data in later phases, which would make it cross-domain.
+    indexes = build_indexes(load_reference())
+    (product,) = match_linked_products(LEO_NI, indexes)
+    assert product["component_domains"] == ["Education & Skills"]
+    assert linkage_span_for_domains(product["component_domains"]) == "Within-domain record linkage"
+    assert "flagship_collection" not in product
+    record = lookup_dataset_record(LEO_NI, indexes)
+    assert (record["collection_method"], record["temporal_structure"], record["unit_of_observation"]) == (
+        "administrative", "longitudinal", "individual",
+    )

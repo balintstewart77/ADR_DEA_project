@@ -129,6 +129,17 @@ linked_products_rule:
     - >
       GUIE mirrors the GRADE edge case in the opposite direction: Census is a
       population-origin source, so the education-Census product is cross-domain.
+    - >
+      LEO NI is not England LEO. Longitudinal Education Outcomes Northern
+      Ireland is a separate NISRA product (DE, DfE NI and NISRA RSU) linking
+      only education and training records - school census, attendance, school
+      leavers, exams, further and higher education, and training and
+      apprenticeship records. NISRA states that employment, earnings and
+      benefits data are only expected in future phases, so its component-domain
+      union is Education & Skills alone and the derived span is within-domain,
+      whereas England LEO is cross-domain through its HMRC and DWP links. It is
+      also not EOL: NISRA describes EOL as LEO NI's first stage, built from DE
+      sources only. Decided 2026-12-15; revisit when LEO NI adds earnings data.
 
 dataset_collection_method_rule:
   rule: >
@@ -998,6 +1009,39 @@ linked_products:
     component_datasets_verified: true
     component_datasets_source: "https://www.nisra.gov.uk/support/administrative-data-research-northern-ireland-adr-ni-themed-datasets/education-outcomes ; https://www.adruk.org/data-access/flagship-datasets/education-outcomes-linkage-2018/19/"
 
+  - canonical: "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    status: "standing"
+    available_from: null
+    discontinued_date: null
+    availability_date: "2026-Q4"
+    availability_basis: "bounded_by_first_use"
+    availability_source: null
+    availability_note: "No launch or availability date is published. Bounded by first register use (2026/161, accredited 19 October 2026). NISRA's LEO NI documents page is dated 24 November 2026, after that use."
+    aliases:
+      - "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    component_domains:
+      - "Education & Skills"
+    notes: >
+      Northern Ireland's LEO, developed by the Department of Education, the
+      Department for the Economy and NISRA's Research Support Unit; accessed in
+      the NISRA secure environment or the ONS SRS. Listed in the ADR UK
+      flagship catalogue for Northern Ireland, so not an ADR England flagship.
+      Distinct from England LEO (no earnings or benefits data yet) and from
+      EOL (its first stage). See the LEO NI edge case under
+      linked_products_rule.
+    component_datasets:
+      - dataset: "DE School Census, Attendance, School Leavers Survey and Exams Database"
+        domain_reading: "Education & Skills"
+        reason: "school pupil and attainment administrative records."
+      - dataset: "DfE NI Further Education and Higher Education records"
+        domain_reading: "Education & Skills"
+        reason: "further and higher education learner records."
+      - dataset: "DfE NI Training for Success, Skills for Life and Work and ApprenticeshipsNI"
+        domain_reading: "Education & Skills"
+        reason: "training and apprenticeship participation records are education and skills objects."
+    component_datasets_verified: true
+    component_datasets_source: "https://www.nisra.gov.uk/support/administrative-data-research-northern-ireland-adr-ni-themed-datasets/longitudinal-education ; https://www.adruk.org/data-access/flagship-datasets/dataset/education-outcomes-linkage-2018/19/"
+
   - canonical: "COVID-19 Infection Survey linked to NHS Test and Trace - England"
     status: "discontinued"
     available_from: null
@@ -1418,6 +1462,15 @@ datasets:
     temporal_structure: "longitudinal"
     unit_of_observation: "individual"
     notes: "Education Outcomes Linkage for Northern Ireland; person-level education administrative linkage."
+
+  - canonical: "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    aliases:
+      - "Longitudinal Education Outcomes Northern Ireland (LEO NI)"
+    collection_method: "administrative"
+    temporal_structure: "longitudinal"
+    unit_of_observation: "individual"
+    notes: "Person-level linkage of Northern Ireland education, training and apprenticeship administrative records (about 540,000 individuals, 2016/17-2023/24)."
+    source: "https://www.nisra.gov.uk/support/administrative-data-research-northern-ireland-adr-ni-themed-datasets/longitudinal-education"
 
   - canonical: "Data First"
     aliases:

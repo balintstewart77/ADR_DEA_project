@@ -570,6 +570,10 @@ DATASET_ALIASES = [
     (re.compile(r"(?i)^registered deaths$"), "Death Registrations"),
     (re.compile(r'(?i)^community innovation survey\s*"\s*united kingdom innovation survey\b.*$'), "UK Innovation Survey (UKIS)"),
     # -- LEO --
+    # Northern Ireland's LEO is a separate NISRA product (see LEO NI in the
+    # reference); it must not fall through to the England catch-all below.
+    (re.compile(r"(?i)^longitudinal education outcomes[\s-]*(?:northern ireland|ni)\b.*"), "Longitudinal Education Outcomes Northern Ireland (LEO NI)"),
+    (re.compile(r"(?i)^leo[\s-]*ni$"), "Longitudinal Education Outcomes Northern Ireland (LEO NI)"),
     (re.compile(r"(?i)^longitudinal education outcomes.*"), "Longitudinal Education Outcomes (LEO)"),
     (re.compile(r"(?i)^leo\b.*"), "Longitudinal Education Outcomes (LEO)"),
     # -- ASHE --
@@ -1126,6 +1130,8 @@ def dataset_family_for(canonical_name: str) -> str | None:
     ):
         return "ASHE"
 
+    if lowered.startswith("longitudinal education outcomes northern ireland"):
+        return None
     if lowered.startswith("longitudinal education outcomes"):
         return "LEO"
 
