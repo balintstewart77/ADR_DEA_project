@@ -1,8 +1,8 @@
 {
   "contract": {
-    "register_version": "20261021",
-    "source_path": "data/register_snapshots/1905f9461c06cfe9d782e989a84af213a3507107c0b82e2cf20bdb41c090ee6e/canonical.csv",
-    "source_sha256": "4b7b52ebd0bee87ea3637f3046782ea17abf8d55dcb091dd8593bcfb5cb97ecc",
+    "register_version": "20261130",
+    "source_path": "data/register_snapshots/b9bcc1a18bc4aaa863fc5c291a99860433b1408487221799efa964dd08c6655b/canonical.csv",
+    "source_sha256": "7a35920d02fcdb54cdb390b594561c0aca5b46a4c98157e1da31c153abee8c69",
     "record_key": "Record ID",
     "date_field": "Accreditation Date",
     "date_parser": "pandas.to_datetime(format='%d %b %Y', errors='coerce')",
@@ -12,22 +12,22 @@
     ]
   },
   "date_coverage": {
-    "eligible_records": 1385,
-    "valid_year_records": 1385,
+    "eligible_records": 1405,
+    "valid_year_records": 1405,
     "missing_date_records": 0,
     "malformed_date_records": 0,
     "undated_or_invalid_records": 0
   },
   "headlines": {
-    "retained_records": 1385,
+    "retained_records": 1405,
     "classified_records": 1385,
     "tagged_records": 259,
     "latent_no_linkage": 981,
     "researcher_sector_excluded": 11
   },
   "eligibility": {
-    "dataset_demand_record_units": 1381,
-    "institution_record_units": 1376,
+    "dataset_demand_record_units": 1401,
+    "institution_record_units": 1395,
     "thematic_record_units": 1385
   },
   "overall_yearly_counts": {
@@ -38,20 +38,20 @@
     "2023": 209,
     "2024": 236,
     "2025": 272,
-    "2026": 164
+    "2026": 184
   },
   "default_numeric_output_sha256": {
-    "overall_yearly": "60d5d06eafce1ed07467ae271ebbb03c51ef22ba924ac7284f7e87eaa1b0f2d7",
-    "overall_quarterly": "c7bfedb5c3f3663e072e07e024550dea7338544ab73e269b49370b92d655bff5",
-    "overall_srs": "cddd404192c4bc873bdfbb80087ce47074cc63ce40d6d2c3c9a204c752176f5c",
-    "datasets_top10": "f574f8494962e74b5488607a2e2efdb7c2b736157ba5da0bf93d264ba25519f6",
-    "datasets_trend": "b084429eed669c45713ca51d11300dacb78d0b87b27a5906cc78cef376bc8e8e",
-    "datasets_provider": "1774cf21427922b09123b393193b800b344c496146c9eaa7bea7bac0668801ff",
-    "institutions_top10": "9b8bcedaad5f64aa77e79c925d3bec3b51ce0420f6ef18f043a8014e8a66e29d",
-    "institutions_trend_top8": "be780ec257e5969e2cc6285e7f7e1d932996dffb770d7e332cde8126a4d8dfcb",
-    "uptake_curve": "754e0e9b19c61947b7417d1f21329a85d5bcbffa04e23c3dd5073beb19ac0f87",
-    "uptake_exposure_bar": "5f501515787a96cb66b9d6634aff6a3a5f86d3773be2bc473f48b182adad298c",
-    "uptake_summary_table": "49cde349cc310f814dfd1f238ed6e284a08d6cd4db463c779dcd986b6d154cf7"
+    "overall_yearly": "473f76b76f10bdfadad454074799ba5e11016fbef2e5396796514f00054b7df8",
+    "overall_quarterly": "136a2554c266dd09fd40727036c71e566d7a248f0a734620a7a64d46a532f4c0",
+    "overall_srs": "e2948bd319a4febcf48bba11551e0b6309facf50910e72761e24c4eea96a2e02",
+    "datasets_top10": "5a26f200d8c828868faabf21de13daa002216c0c9703b93ce51869779c8adfc6",
+    "datasets_trend": "a4d9282080df5c357dbb18291b613bd25a1c55493fd25da55209e40be5049d00",
+    "datasets_provider": "1e649832466c3f40a79fd164dce9907ef013a079842b9af548fe59426351383d",
+    "institutions_top10": "c81f158eb5daa7e1064690dd3be9325b244e0aeb1542be55b80f97cec8f1d2bb",
+    "institutions_trend_top8": "5e8d3e8d1c8a91c3530578bd52c4246559ba30283140498582ff91002ad8c732",
+    "uptake_curve": "25efef6f441afff6940cde1ce436e6660d4d5e234308ad47df84c68714c3f805",
+    "uptake_exposure_bar": "8cf86da2292fa61f93f3fdcfe67354a30cf9eec277194420bbbde89d727e6bf9",
+    "uptake_summary_table": "1e85d38acf14e404b1cd486141d71ef84f83e07ecf2d9aa2d50f188ed3b3c255"
   },
   "thematic_numeric_table_sha256": {
     "df_collection_method_by_year": "a7680bb1bc0b8e772b491499a8df96d648d0bbbc893663372b5e1ac8680cdd4b",
@@ -91,12 +91,12 @@
     "latent_no_linkage": 140
   },
   "domain_breadth_selection_coverage": {
-    "selected_records": 1385,
-    "dated_selected_records": 1385,
+    "selected_records": 1405,
+    "dated_selected_records": 1405,
     "undated_selected_records": 0,
     "undated_omitted_records": 0,
     "included_records": 1383,
-    "unmatched_classification": 0,
+    "unmatched_classification": 20,
     "missing_classification": 0,
     "invalid_classification": 0,
     "zero_substantive_domains": 2,
