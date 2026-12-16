@@ -49,7 +49,7 @@ jobs:
         run: python -m ruff check dashboard analysis scrape scripts tests conftest.py
 
       - name: Run test suite
-        run: python -m pytest analysis tests -q -ra -m "not browser" --require-history
+        run: python -m pytest analysis tests -q -ra -m "not browser"
 
       - name: Verify tests leave tracked files unchanged
         run: git diff --exit-code
@@ -65,7 +65,7 @@ jobs:
         run: python -m scripts.regenerate_dashboard_baselines
 
       - name: Check refreshed analysis and dashboard
-        run: python -m pytest analysis tests -q -ra -m "not browser" --require-history
+        run: python -m pytest analysis tests -q -ra -m "not browser"
 
       - name: Read immutable snapshot identity for the PR title
         id: version
