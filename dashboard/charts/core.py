@@ -52,6 +52,22 @@ def make_yearly_chart(df: pd.DataFrame, partial_year_info=None) -> go.Figure:
     return _apply_common(fig)
 
 
+# Short names for the pie's outside labels; the full name stays in the hover.
+SRS_SHORT_LABELS = {
+    "ONS Secure Research Service (SRS)": "ONS SRS",
+    "UK Data Service (UKDS)": "UK Data Service",
+    "Northern Ireland Statistics and Research Agency (NISRA)": "NISRA",
+    "Integrated Data Service (IDS)": "Integrated Data Service",
+}
+SRS_COLOURS = ["#2a9d8f", "#264653", "#e9c46a", "#e76f51", "#f4a261",
+               "#606c38", "#457b9d", "#bc6c25", "#8d99ae"]
+
+
+def _share_label(share: float) -> str:
+    """Whole-number percentage, with '<1%' rather than '0%' for tiny slices."""
+    return "<1%" if 0 < share < 0.005 else f"{share:.0%}"
+
+
 def make_srs_chart(df: pd.DataFrame) -> go.Figure:
     srs = (
         df["Secure Research Service"]
@@ -62,21 +78,31 @@ def make_srs_chart(df: pd.DataFrame) -> go.Figure:
         .reset_index()
     )
     srs.columns = ["SRS", "Count"]
+    shares = srs["Count"] / srs["Count"].sum()
+    labels = [
+        f"{SRS_SHORT_LABELS.get(name, name)} {_share_label(share)}"
+        for name, share in zip(srs["SRS"], shares)
+    ]
 
-    fig = px.pie(
-        srs, names="SRS", values="Count",
-        title="Projects by Trusted Research Environment Provider",
-        color_discrete_sequence=["#2a9d8f", "#264653", "#e9c46a", "#e76f51", "#f4a261",
-                                 "#606c38", "#457b9d", "#bc6c25", "#8d99ae"],
-    )
-    fig.update_traces(
-        textposition="inside",
-        texttemplate="%{label}<br>%{percent:.0%}",
-        insidetextorientation="horizontal",
-        hovertemplate="<b>%{label}</b><br>%{value} projects (%{percent:.0%})<extra></extra>",
-        textfont_size=12,
-    )
+    # Labels sit outside the circle at one size, joined to small slices by a
+    # line where they have to move to avoid overlapping.
+    fig = go.Figure(go.Pie(
+        name="",
+        labels=srs["SRS"],
+        values=srs["Count"],
+        text=labels,
+        textinfo="text",
+        textposition="outside",
+        outsidetextfont=dict(size=12),
+        automargin=True,
+        sort=True,
+        direction="clockwise",
+        rotation=90,
+        marker=dict(colors=SRS_COLOURS[: len(srs)]),
+        hovertemplate="<b>%{label}</b><br>%{value} projects (%{percent:.1%})<extra></extra>",
+    ))
     fig.update_layout(
+        title="Projects by Trusted Research Environment Provider",
         showlegend=False,
         margin=dict(l=8, r=8, t=56, b=8),
     )
