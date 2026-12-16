@@ -296,6 +296,9 @@ def build_facet_aggregates(df: pd.DataFrame) -> dict:
         "df_unit_by_year": _facet_values_by_year(
             work, "dataset_units", "unit_of_observation",
         ),
+        "df_researcher_sector_by_year": _facet_values_by_year(
+            work, "researcher_sectors", "researcher_sector",
+        ),
         "df_researcher_sector_cooccurrence": sector_matrix,
         "RESEARCHER_SECTOR_EXCLUDED_COUNT": sector_excluded,
         "FACET_PROJECT_COUNT": int(len(work)),

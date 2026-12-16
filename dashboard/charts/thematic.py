@@ -218,6 +218,14 @@ RECORD_LINKAGE_COLOURS = {
 }
 
 
+RESEARCHER_SECTOR_COLOURS = {
+    "Academic": "#2a9d8f",
+    "Government": "#264653",
+    "Third-sector": "#e9c46a",
+    "Commercial": "#e76f51",
+    "Unclassified": "#b0b0b0",
+}
+
 ANY_LINKAGE_LABEL = "Any linked data"
 ANY_LINKAGE_COLOUR = "#1f7a6f"
 

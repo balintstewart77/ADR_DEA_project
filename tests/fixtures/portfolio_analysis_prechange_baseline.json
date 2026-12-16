@@ -64,6 +64,7 @@
     "df_record_linkage_by_year": "b07c86836e8a742c79ae51e3de00682b1191de1013c2c119968289f6a1ff66ed",
     "df_record_linkage_domain_pairs": "bcbbcef2f3b4677481843c5569a693461b616424690c8d13a066e2e44c9e8533",
     "df_record_linkage_totals": "5853ef57e2a15e3e55d53fd77ddb585f369b13714fb0d99bb8fdbaaab0bcc7fa",
+    "df_researcher_sector_by_year": "b9f692260675f415298b3ed92b7aab8da49caca67dd11c4125fbb9a7e846b85f",
     "df_researcher_sector_cooccurrence": "363d621fe6a346ebd58fb51bdc0412b50813db6486e147222641e4839c416ea9",
     "df_researcher_sector_totals": "8d0d1f856bd5f4af2ff547f412a85900993d25109be67ffe7700935fe59a761a",
     "df_temporal_structure_by_year": "38fe1903ddb37e6bc27234c3bd3ffdce7c2c5ffab72a042225e2224006152f64",

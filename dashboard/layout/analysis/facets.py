@@ -178,6 +178,8 @@ def build_researcher_sector_section() -> html.Section:
         html.H4("Researcher sector", className="mt-4"),
         _facet_intro(),
         dbc.Row([_compact_distribution("deterministic-researcher-sector-distribution")], className="g-3"),
+        metric_dropdown("deterministic-researcher-sector-trend-metric"),
+        analysis_graph("deterministic-researcher-sector-trend", height=CHART_HEIGHT),
         analysis_graph(
             "deterministic-researcher-sector-cooccurrence",
             height=RESEARCHER_SECTOR_MATRIX_HEIGHT,

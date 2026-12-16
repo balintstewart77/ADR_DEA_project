@@ -11,6 +11,7 @@ from dash import Input, Output
 
 from dashboard.charts.template import CHART_HEIGHT, annotate_empty
 from dashboard.charts.thematic import (
+    RESEARCHER_SECTOR_COLOURS,
     make_compact_distribution_bar,
     make_record_linkage_trend,
     make_researcher_sector_cooccurrence,
@@ -26,6 +27,9 @@ _YEAR_RANGE = year_range(df_all)
 df_register_facets = _merge_deterministic_facets(df_all, DETERMINISTIC_FACET_COLUMNS)
 
 _MULTI_COUNT_NOTE = "Multi-count: a project carrying both values counts in both lines."
+_SECTOR_MULTI_COUNT_NOTE = (
+    "Multi-count: a project with researchers from more than one sector counts in each of their lines."
+)
 
 
 @lru_cache(maxsize=16)
@@ -43,14 +47,14 @@ def _metric_col(metric_mode):
     return "pct_of_projects" if (metric_mode or "pct") == "pct" else "count"
 
 
-def _facet_trend_figure(df_by_year, category_col, colours, metric, title):
+def _facet_trend_figure(df_by_year, category_col, colours, metric, title, note=_MULTI_COUNT_NOTE):
     fig = make_thematic_trend(
         df_by_year, category_col, colours, _metric_col(metric), title,
         height=CHART_HEIGHT,
         partial_year_info=PARTIAL_YEAR_INFO,
     )
     fig.add_annotation(
-        text=_MULTI_COUNT_NOTE,
+        text=note,
         xref="paper", yref="paper",
         x=0, y=1.07, showarrow=False,
         xanchor="left", yanchor="bottom",
@@ -189,5 +193,22 @@ def register(app):
             },
             metric,
             "Unit of Observation Over Time",
+        )
+        return annotate_empty(fig, data["FACET_PROJECT_COUNT"] == 0)
+
+    @app.callback(
+        Output("deterministic-researcher-sector-trend", "figure"),
+        Input("deterministic-researcher-sector-trend-metric", "value"),
+        Input("portfolio-accreditation-year-filter", "value"),
+    )
+    def update_researcher_sector_trend(metric, year_selection):
+        data = _aggregates(year_selection)
+        fig = _facet_trend_figure(
+            data["df_researcher_sector_by_year"],
+            "researcher_sector",
+            RESEARCHER_SECTOR_COLOURS,
+            metric,
+            "Researcher Sector Over Time",
+            note=_SECTOR_MULTI_COUNT_NOTE,
         )
         return annotate_empty(fig, data["FACET_PROJECT_COUNT"] == 0)

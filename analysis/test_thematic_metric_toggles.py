@@ -14,6 +14,9 @@ from dashboard.charts.thematic import (
     make_tag_domain_bar,
     make_thematic_trend,
 )
+from dashboard.callbacks.facets import _aggregates as _facet_aggregates
+from dashboard.callbacks.facets import _facet_trend_figure
+from dashboard.charts.thematic import RESEARCHER_SECTOR_COLOURS
 from dashboard.charts.uptake import make_adoption_curves
 from dashboard.config import DOMAIN_COLOURS, PURPOSE_COLOURS, TAG_COLOURS
 from dashboard.data import thematic as thematic_data
@@ -46,6 +49,7 @@ EXPECTED_TOGGLE_GRAPH_HEIGHTS = {
     "deterministic-collection-method-trend": 400,
     "deterministic-temporal-structure-trend": 400,
     "deterministic-unit-trend": 400,
+    "deterministic-researcher-sector-trend": 400,
     "thematic-latent-demand": 724,
     "uptake-adoption-curves": 460,
     "uptake-exposure-rate-bar": 520,
@@ -199,6 +203,16 @@ class ThematicMetricToggleRegressionTest(unittest.TestCase):
                     "Temporal Structure Over Time",
                     height=400,
                     partial_year_info=PARTIAL_YEAR_INFO,
+                ),
+            ),
+            (
+                "deterministic-researcher-sector-trend",
+                lambda metric: _facet_trend_figure(
+                    _facet_aggregates(None)["df_researcher_sector_by_year"],
+                    "researcher_sector",
+                    RESEARCHER_SECTOR_COLOURS,
+                    metric,
+                    "Researcher Sector Over Time",
                 ),
             ),
             (
@@ -371,11 +385,12 @@ class ThematicMetricToggleRegressionTest(unittest.TestCase):
         # have a fixed height. 200-OK callbacks and valid figures did not catch
         # the visual collapse because the rendered graph div lost its height.
         from dashboard.layout.analysis.datasets import build_datasets_tab
+        from dashboard.layout.analysis.institutions import build_institutions_tab
         from dashboard.layout.analysis.thematic import build_thematic_tab
 
         graphs = {
             component.id: component
-            for root in (build_thematic_tab(), build_datasets_tab())
+            for root in (build_thematic_tab(), build_datasets_tab(), build_institutions_tab())
             for component in _walk_components(root)
             if isinstance(component, dcc.Graph) and component.id
         }
@@ -413,6 +428,7 @@ class ThematicMetricToggleRegressionTest(unittest.TestCase):
             "deterministic-temporal-structure-distribution": dataset_graphs,
             "deterministic-temporal-structure-trend": dataset_graphs,
             "deterministic-researcher-sector-distribution": institution_graphs,
+            "deterministic-researcher-sector-trend": institution_graphs,
             "deterministic-researcher-sector-cooccurrence": institution_graphs,
         }
         for graph_id, home in placement.items():
@@ -447,6 +463,9 @@ class ThematicMetricToggleRegressionTest(unittest.TestCase):
             "deterministic-collection-method-trend.figure": {"deterministic-collection-method-trend-metric.value"},
             "deterministic-temporal-structure-trend.figure": {"deterministic-temporal-structure-trend-metric.value"},
             "deterministic-unit-trend.figure": {"deterministic-unit-trend-metric.value"},
+            "deterministic-researcher-sector-trend.figure": {
+                "deterministic-researcher-sector-trend-metric.value",
+            },
             "thematic-latent-demand.figure": {"thematic-latent-demand-metric.value"},
             "uptake-adoption-curves.figure": {
                 "uptake-adoption-metric.value",
