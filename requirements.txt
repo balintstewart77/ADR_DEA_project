@@ -1,8 +1,6 @@
 # Default install for running the dashboard on a normal machine.
-# Optional workflows live in the files below:
-#   - requirements-analysis.txt
-#   - requirements-dev.txt
-#   - requirements-llm.txt
-#   - requirements-ml.txt
-#   - requirements-scrape.txt
+# Other workflows live in the files below:
+#   - requirements-scrape.txt: fetching the register
+#   - requirements-llm.txt: classification runs
+#   - requirements-test.txt and requirements-browser.txt: tests
 -r requirements-dashboard.txt

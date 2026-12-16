@@ -24,181 +24,52 @@ data/*
 !data/dea_accredited_projects_*.xlsx
 .claude/
 
-analysis/DEA_projects_analysis.md
+# Working folder for register cleaning and the curation tools (regenerable)
+analysis/outputs_v3/
 
-# Main analysis outputs: keep selected files tracked
-analysis/outputs_v3/*
-!analysis/outputs_v3/layer_classifications.csv
-!analysis/outputs_v3/layer_a_by_year.csv
-!analysis/outputs_v3/layer_b_by_year.csv
-!analysis/outputs_v3/layer_c_by_year.csv
-!analysis/outputs_v3/layer_a_totals.csv
-!analysis/outputs_v3/layer_b_totals.csv
-!analysis/outputs_v3/layer_c_totals.csv
-!analysis/outputs_v3/cross_mode_domain.csv
-!analysis/outputs_v3/cross_domain_purpose.csv
-!analysis/outputs_v3/layer_summary.txt
-!analysis/outputs_v3/model_selection_v3.2/
-!analysis/outputs_v3/model_selection_v3.2/README.md
-!analysis/outputs_v3/model_selection_v3.2/experiment_sample_150.csv
-!analysis/outputs_v3/model_selection_v3.2/model_comparison_review.csv
+# Local working output, including the property derivation report
+analysis/outputs/
+analysis/outputs_register_properties_tmp/
 
-# Validation / quality outputs: keep only selected evidence tracked
-!analysis/outputs_v3/quality/
-analysis/outputs_v3/quality/*
-!analysis/outputs_v3/quality/consistency_report.txt
-!analysis/outputs_v3/quality/consistency_trial_1.json
-!analysis/outputs_v3/quality/consistency_trial_2.json
-!analysis/outputs_v3/quality/consistency_trial_3.json
-!analysis/outputs_v3/quality/diagnostic_report.txt
-!analysis/outputs_v3/quality/suspicious_flags.csv
-!analysis/outputs_v3/quality/flag_summary.txt
-!analysis/outputs_v3/quality/human_review_sample.csv
-
-# Ignore cache and QA/review artefacts
-analysis/outputs_v3/llm_layer_cache.json
-analysis/outputs_v3/quality/dataset_normalisation_audit.csv
-analysis/outputs_v3/quality/dataset_normalisation_review_queue.csv
-analysis/outputs_opus/
-analysis/outputs_sonnet/
-
-# YAML backup files (e.g. for taxonomy dictionary)
-*.backup.yaml
-
-# --- LLM classifier caches (regenerable, large) ---
+# LLM classifier caches (regenerable, large)
 **/llm_layer_cache.json
 
-# --- Run logs (transient) ---
-analysis/outputs_v*/run.log
-analysis/outputs_v*_*/run.log
-analysis/outputs_comparison_*/run.log
-
-# --- Derived per-run output (regenerable from layer_classifications.csv) ---
-analysis/outputs_v*/layer_a_by_year.csv
-analysis/outputs_v*/layer_b_by_year.csv
-analysis/outputs_v*/layer_c_by_year.csv
-analysis/outputs_v*/layer_a_totals.csv
-analysis/outputs_v*/layer_b_totals.csv
-analysis/outputs_v*/layer_c_totals.csv
-analysis/outputs_v*/cross_mode_domain.csv
-analysis/outputs_v*/cross_domain_purpose.csv
-analysis/outputs_v*/all_projects_classified.csv
-analysis/outputs_v*/layer_summary.txt
-analysis/outputs_v*/manifest.json
-analysis/outputs_v*/quality/
-
-# --- Backup files from editing ---
+# Backup files from editing
 **/*.bak
 **/*.bak_*
-analysis/**/*.instruction*.bak
-
-# --- Local or ambiguous development artefacts surfaced during rc1 freeze ---
-analysis/**/*.instruction*_backup
+*.backup.yaml
 **/*_backup.yaml
 **/*BACKUP*.yaml
 taxonomy_data_dictionary.current_diff.patch
-analysis/Figures_and_Tables.ipynb
 
-# --- Provenance artefacts ---
-analysis/provenance/
-
-# --- Refresh-pipeline classification runs: track dashboard-consumed files
-# (layer_classifications, layer a/c by_year + totals, layer_summary), same
-# policy as the rc2 frozen run. Cross-domain heatmaps are derived in-app, the
-# inspection CSV is regenerable, quality/run.log are transient, and the cache
-# is ignored globally ---
+# Refresh-pipeline classification runs: track the dashboard-consumed files
+# (layer_classifications, layer a/c by_year + totals, layer_summary and
+# run_metadata). Cross-domain tables are derived in-app; the inspection CSV,
+# quality/ and run.log are transient.
 analysis/outputs_classified_*/all_projects_classified.csv
 analysis/outputs_classified_*/cross_domain_purpose.csv
 analysis/outputs_classified_*/quality/
 analysis/outputs_classified_*/run.log
 
-# --- Local comparison-analysis artefacts ---
-analysis/opus_v_sonnet_comparison_analysis/
-# Workspace outputs stay ignored, but the named incident/QA reports below are
-# tracked ("*" not "/" so the negations below can re-include).
-analysis/outputs/*
-!analysis/outputs/codebase_hygiene_audit.md
-!analysis/outputs/domain_order_reconciliation_review.md
-!analysis/outputs/hygiene_phase2_report.md
-analysis/outputs_examples_rc2/
-analysis/outputs_register_properties_tmp/
+# Deterministic layer: track the properties CSV and its manifest, which
+# carries run provenance (git commit, row counts)
 analysis/outputs_deterministic_rc2/*
 !analysis/outputs_deterministic_rc2/register_properties.csv
-# The frozen release's manifest carries run provenance (git commit, row
-# counts), so it is tracked alongside its CSV.
 !analysis/outputs_deterministic_rc2/manifest.json
 
-# --- Canonical results run (Opus 4.8, taxonomy dict-1.0-rc1) ---
-# This is the frozen run the dashboard reads, so its aggregate outputs are
-# tracked (mirroring outputs_v3), overriding the "regenerable" ignores above.
-# The cross-domain heatmaps are derived in-app from layer_classifications.csv,
-# so cross_*_*.csv are NOT tracked. Cache, run.log and quality stay ignored too.
-!analysis/outputs_v4_8_rc1/layer_a_by_year.csv
-!analysis/outputs_v4_8_rc1/layer_b_by_year.csv
-!analysis/outputs_v4_8_rc1/layer_c_by_year.csv
-!analysis/outputs_v4_8_rc1/layer_a_totals.csv
-!analysis/outputs_v4_8_rc1/layer_b_totals.csv
-!analysis/outputs_v4_8_rc1/layer_c_totals.csv
-!analysis/outputs_v4_8_rc1/layer_summary.txt
-
-# --- Canonical results run (Opus 4.8, taxonomy dict-1.0-rc2) ---
-# Dashboard-consumed files only; cache, run.log, manifest, quality/review
-# artefacts, all_projects_classified.csv and cross-domain CSVs stay ignored.
-!analysis/outputs_v4_8_rc2/layer_a_by_year.csv
-!analysis/outputs_v4_8_rc2/layer_b_by_year.csv
-!analysis/outputs_v4_8_rc2/layer_c_by_year.csv
-!analysis/outputs_v4_8_rc2/layer_a_totals.csv
-!analysis/outputs_v4_8_rc2/layer_b_totals.csv
-!analysis/outputs_v4_8_rc2/layer_c_totals.csv
-!analysis/outputs_v4_8_rc2/layer_summary.txt
-
-# ARI database analysis
-analysis/ari_exploration/ari_raw_*.json
-analysis/ari_exploration/ari_questions_*.csv
-
-# DEA validation preregistration: local restricted and post-registration data
+# Paper, preregistration and exploratory material kept only in local copies.
+# It left this repository in the dashboard-only cleanup; the last commit that
+# has it is tagged archive/pre-dashboard-only.
+/preregistration/
 /preregistration_restricted/
-/preregistration/post_registration/redcap_exports/*
-!/preregistration/post_registration/redcap_exports/.gitkeep
-.env
-.env.*
-*.redcap-token
-
-# Preserve the two preregistered Fable 5 stability source caches and metadata.
-!analysis/outputs/model_comparison_fable_5_run1/
-analysis/outputs/model_comparison_fable_5_run1/*
-!analysis/outputs/model_comparison_fable_5_run1/llm_layer_cache.json
-!analysis/outputs/model_comparison_fable_5_run1/run_metadata.json
-
-!analysis/outputs/model_comparison_fable_5_run2/
-analysis/outputs/model_comparison_fable_5_run2/*
-!analysis/outputs/model_comparison_fable_5_run2/llm_layer_cache.json
-!analysis/outputs/model_comparison_fable_5_run2/run_metadata.json
-
-# Preserve the deterministic generator used to reproduce current cross-model evidence.
-!analysis/outputs/gpt55_crossmodel_stratum_run.py
-/analysis/ari_exploration/
-
-# Local manuscript, figures and review materials
 /DEA_paper/
-
-# Paper figure and table exports, draft captions and their verification outputs (local only;
-# the pipeline code that writes them stays tracked)
+/METHODS_LOG.md
+/analysis/ari_exploration/
 /analysis/figures/
 /analysis/tables/
 /analysis/figure_data/
-/analysis/verification_pass2/**/*.csv
-/analysis/verification_pass2/**/*.json
-/analysis/verification_pass2/**/*.md
 
-# Internal working logs: kept locally, not published
-/METHODS_LOG.md
-/preregistration/package/09_logs_and_templates/jo_review_decision_log.csv
-/preregistration/package/05_training_and_pilot/pilot_feedback_log_20260717.md
-/preregistration/package/05_training_and_pilot/pilot_feedback_log_20260717.html
-
-# Personal or re-identifiable study data: never track (removed 2026-12-09)
-preregistration/package/06_redcap/live_snapshots/redcap_live_data_*.csv
-preregistration/post_registration/owner_candidate_frame_8a/
-preregistration/post_registration/owner_candidate_frame_8b/
-preregistration/post_registration/owner_record_import/
+# Secrets
+.env
+.env.*
+*.redcap-token

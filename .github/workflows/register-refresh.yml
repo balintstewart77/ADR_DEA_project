@@ -26,11 +26,7 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      # Full history: the analysis tests verify figure provenance with
-      # `git show <pinned commit>:<path>`, which fails on a shallow checkout.
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -49,7 +45,7 @@ jobs:
         run: python -m ruff check dashboard analysis scrape scripts tests conftest.py
 
       - name: Run test suite
-        run: python -m pytest analysis tests -q -ra -m "not browser" --require-history
+        run: python -m pytest analysis tests -q -ra -m "not browser"
 
       - name: Verify tests leave tracked files unchanged
         run: git diff --exit-code
@@ -65,7 +61,7 @@ jobs:
         run: python -m scripts.regenerate_dashboard_baselines
 
       - name: Check refreshed analysis and dashboard
-        run: python -m pytest analysis tests -q -ra -m "not browser" --require-history
+        run: python -m pytest analysis tests -q -ra -m "not browser"
 
       - name: Read immutable snapshot identity for the PR title
         id: version

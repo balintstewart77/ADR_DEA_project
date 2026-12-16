@@ -1,8 +1,7 @@
 # Source register provenance log
 
-This operational log records source-publication events that affect provenance
-without changing the frozen preregistration package. Entries here are not
-protocol deviations unless they independently meet the deviation definition.
+This operational log records source-publication events that affect the
+provenance of the register the dashboard uses.
 
 The canonical provenance manifest records distinct observed source identities
 and revisions, not every polling event. A fetch is an exact no-op whenever its
@@ -19,7 +18,7 @@ change affected project `2023/126`, an SRSA-only record excluded by the
 prespecified DEA legal-basis filter. Re-cleaning both the original and
 republished workbooks with identical current code produced byte-identical
 1,308-record populations and deterministic-property tables. The classified
-population, dashboard and validation sample were therefore unaffected.
+population and the dashboard were therefore unaffected.
 
 - Original source URL: `https://uksa.statisticsauthority.gov.uk/wp-content/uploads/2026/06/01-06-2026-UKSA-Accredited-Research-Projects-Report-1.xlsx`
 - Original retrieval date: 2026-06-11
@@ -42,8 +41,4 @@ population, dashboard and validation sample were therefore unaffected.
 - Revised cleaned comparison SHA-256: `6b8d3c5f12e1bbe957fecbada4885c450f4c3ab41d1bd1ec2fa67170494abc5f`
 - Original deterministic-properties comparison SHA-256: `318bc4409a7d41c9c96b6d364e0e78b9c340165c1a0244f6243faf801565a43f`
 - Revised deterministic-properties comparison SHA-256: `318bc4409a7d41c9c96b6d364e0e78b9c340165c1a0244f6243faf801565a43f`
-- Outcome: `provenance-only; no analytical impact; not a deviation`
-
-Methods-paper note: this is one observed instance of a statutory transparency
-register being republished under an unchanged nominal date at a new URL. It
-establishes existence, not frequency.
+- Outcome: `provenance-only; no analytical impact`

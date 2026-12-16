@@ -87,9 +87,8 @@ of interdisciplinary methods or collaboration.
 
 ## Domain-breadth count provenance and release-pinning limitation
 
-The active release pointer, `data/release_pointers.json`, selects
-`analysis/outputs_classified_20260813-dc97c680115f/layer_classifications.csv`.
-That production CSV has no `substantive_domain_count` column. The dashboard
+The active release pointer, `data/release_pointers.json`, selects the
+production `layer_classifications.csv`. That CSV has no `substantive_domain_count` column. The dashboard
 creates the Enriched Register display/filter/export field while loading it in
 `dashboard/data/thematic.py:_count_substantive_domains`; it is not a stored or
 historical release value.

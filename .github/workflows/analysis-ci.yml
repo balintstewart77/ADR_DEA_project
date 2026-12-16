@@ -30,7 +30,6 @@ on:
       - "tests/fixtures/**"
       - "!tests/fixtures/portfolio_analysis_prechange_baseline.json"
       - "!tests/fixtures/filter_option_count_baseline.json"
-      - "preregistration/preregistration_artifact_manifest.csv"
       - ".github/workflows/**"
       - "taxonomy_data_dictionary.yaml"
       - "analysis/register_reference.yaml"
@@ -48,11 +47,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      # Full history: the analysis tests verify figure provenance with
-      # `git show <pinned commit>:<path>`, which fails on a shallow checkout.
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -71,7 +66,7 @@ jobs:
         run: python -m ruff check dashboard analysis scrape scripts tests conftest.py
 
       - name: Run test suite
-        run: python -m pytest analysis tests -q -ra -m "not browser" --require-history
+        run: python -m pytest analysis tests -q -ra -m "not browser"
 
       - name: Verify tests leave tracked files unchanged
         run: git diff --exit-code

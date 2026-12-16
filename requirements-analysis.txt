@@ -1,8 +1,0 @@
-# Optional analysis stack for local scripts and notebooks that go beyond
-# the dashboard runtime.
--r requirements-dashboard.txt
-nltk
-matplotlib
-scikit-learn
-scipy
-statsmodels

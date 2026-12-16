@@ -7,10 +7,6 @@ import unittest
 from analysis.register_cleaning import load_raw_register
 from analysis.register_manifest import (
     CURRENT_POINTER,
-    FROZEN_CLEANED_PATH,
-    FROZEN_CLEANED_SHA256,
-    FROZEN_SOURCE_CSV_SHA256,
-    FROZEN_SOURCE_XLSX_SHA256,
     MANIFEST_FILENAME,
     add_version,
     load_manifest,
@@ -32,10 +28,7 @@ def _write_csv(data_dir: str, name: str, rows: int = 3) -> str:
 
 def _write_schema2_manifest(data_dir: str) -> tuple[bytes, bytes]:
     xlsx_bytes = b"original immutable workbook bytes"
-    # The manifest validator deliberately fixes the real frozen identity. The
-    # synthetic bytes exercise later snapshots; direct byte assertions for the
-    # three real frozen files live in the canonical-release integrity tests.
-    raw_sha = FROZEN_SOURCE_XLSX_SHA256
+    raw_sha = hashlib.sha256(xlsx_bytes).hexdigest()
     csv_bytes = (
         b"\xef\xbb\xbfProject ID,Title,Researchers,Legal Basis,Datasets Used,"
         b"Secure Research Service,Accreditation Date\n"
@@ -43,6 +36,7 @@ def _write_schema2_manifest(data_dir: str) -> tuple[bytes, bytes]:
     )
     open(os.path.join(data_dir, "original.xlsx"), "wb").write(xlsx_bytes)
     open(os.path.join(data_dir, "original.csv"), "wb").write(csv_bytes)
+    csv_sha = hashlib.sha256(csv_bytes).hexdigest()
     snapshot_id = f"sha256:{raw_sha}"
     manifest = {
         "schema_version": 2,
@@ -51,27 +45,20 @@ def _write_schema2_manifest(data_dir: str) -> tuple[bytes, bytes]:
             CURRENT_POINTER: {
                 "snapshot_id": snapshot_id,
                 "raw_xlsx_sha256": raw_sha,
-                "canonical_csv_sha256": FROZEN_SOURCE_CSV_SHA256,
-            },
-            "frozen_validation_snapshot": {
-                "snapshot_id": snapshot_id,
-                "raw_xlsx_sha256": raw_sha,
-                "canonical_csv_sha256": FROZEN_SOURCE_CSV_SHA256,
-                "cleaned_population_path": FROZEN_CLEANED_PATH,
-                "cleaned_population_sha256": FROZEN_CLEANED_SHA256,
+                "canonical_csv_sha256": csv_sha,
             },
         },
         "versions": [{
             "version": "20260601", "latest_snapshot_id": snapshot_id,
             "csv": "original.csv", "xlsx": "original.xlsx",
-            "sha256_csv": FROZEN_SOURCE_CSV_SHA256, "row_count": 1,
+            "sha256_csv": csv_sha, "row_count": 1,
         }],
         "content_snapshots": [{
             "snapshot_id": snapshot_id,
             "raw_xlsx_path": "original.xlsx",
             "canonical_csv_path": "original.csv",
             "raw_xlsx_sha256": raw_sha,
-            "canonical_csv_sha256": FROZEN_SOURCE_CSV_SHA256,
+            "canonical_csv_sha256": csv_sha,
             "raw_row_count": 1,
             "first_seen_at": "2026-06-11",
             "nominal_source_date": "2026-06-01",
@@ -84,7 +71,7 @@ def _write_schema2_manifest(data_dir: str) -> tuple[bytes, bytes]:
             "source_url": "https://example.test/uploads/2026/06/register.xlsx",
             "upstream_filename": "register.xlsx", "nominal_source_date": "2026-06-01",
             "upload_directory_date": "2026-06", "raw_xlsx_sha256": raw_sha,
-            "canonical_csv_sha256": FROZEN_SOURCE_CSV_SHA256,
+            "canonical_csv_sha256": csv_sha,
             "snapshot_id": snapshot_id,
         }],
         "analytical_states": [],
@@ -265,10 +252,9 @@ class HashAddressedManifestTest(unittest.TestCase):
             manifest["pointers"][CURRENT_POINTER]["snapshot_id"],
             result["snapshot"]["snapshot_id"],
         )
-        self.assertEqual(
-            manifest["pointers"]["frozen_validation_snapshot"]["canonical_csv_sha256"],
-            FROZEN_SOURCE_CSV_SHA256,
-        )
+        # The original snapshot is kept, unchanged, alongside the revision.
+        original = manifest["content_snapshots"][0]
+        self.assertEqual(original["raw_xlsx_sha256"], hashlib.sha256(b"original immutable workbook bytes").hexdigest())
 
     def test_both_urls_and_upload_directory_movement_are_retained(self):
         self.record(
@@ -483,14 +469,8 @@ class CommittedManifestIntegrityTest(unittest.TestCase):
             self.assertIn(observation["snapshot_id"], snapshots)
         for state in manifest["analytical_states"]:
             self.assertTrue(set(state["source_snapshot_ids"]) <= set(snapshots))
-        self.assertEqual(
-            manifest["pointers"]["frozen_validation_snapshot"]["canonical_csv_sha256"],
-            FROZEN_SOURCE_CSV_SHA256,
-        )
-        self.assertEqual(
-            manifest["pointers"]["frozen_validation_snapshot"]["raw_xlsx_sha256"],
-            FROZEN_SOURCE_XLSX_SHA256,
-        )
+        for name, pointer in manifest["pointers"].items():
+            self.assertIn(pointer["snapshot_id"], snapshots, name)
 
 
 if __name__ == "__main__":

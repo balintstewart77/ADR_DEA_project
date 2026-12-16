@@ -69,11 +69,17 @@ from analysis.derive_register_properties import (  # noqa: E402
     load_reference,
     run as derive_run,
 )
-from analysis.rebuild_llm_cache import build_cache_entries, write_cache  # noqa: E402
+from analysis.rebuild_llm_cache import (  # noqa: E402
+    SETTINGS_KEYS,
+    build_cache_entries,
+    release_settings,
+    write_cache,
+)
 
 ANALYSIS_DIR = PROJECT_ROOT / "analysis"
 REFRESH_DIR = ANALYSIS_DIR / "outputs_refresh"
 RELEASE_POINTERS_PATH = PROJECT_ROOT / "data" / "release_pointers.json"
+RELEASE_HISTORY_PATH = ANALYSIS_DIR / "classification_release_history.json"
 
 DIFF_CONTENT_COLUMNS = ["Title", "Datasets Used", "Researchers", "Secure Research Service"]
 RAW_DIFF_CONTENT_COLUMNS = [
@@ -423,33 +429,124 @@ def _current_classification_dir() -> Path:
     return PROJECT_ROOT / Path(*pointers["classification_dir"].split("/"))
 
 
-def classify_step(version: str, *, model: str | None, effort: str | None) -> Path:
+class IncompatibleSeedError(RuntimeError):
+    """The published release was produced with different classifier settings."""
+
+
+INCREMENTAL_RUN_TYPE = "incremental_register_refresh"
+FULL_RUN_TYPE = "full_register_reclassification"
+
+
+def requested_settings(model: str | None, effort: str | None) -> dict[str, str]:
+    """The settings a new classification run will use."""
+    from analysis.llm_theme_analysis_v3 import EFFORT, MODEL, PROMPT_VERSION, _taxonomy_version
+
+    return {
+        "model": model or MODEL,
+        "prompt_version": PROMPT_VERSION,
+        "effort": effort or EFFORT,
+        "taxonomy_version": _taxonomy_version(),
+    }
+
+
+def new_classification_dir(version: str, analysis_dir: Path | None = None) -> Path:
+    """A classification directory that does not exist yet.
+
+    The first run for a register snapshot gets outputs_classified_<version>;
+    later runs for the same snapshot get -run2, -run3, and so on. A run never
+    writes into an existing directory, so it can neither reuse a cache left
+    there nor overwrite the release the dashboard serves.
+    """
+    base = analysis_dir or ANALYSIS_DIR
+    candidate = base / f"outputs_classified_{version}"
+    number = 2
+    while candidate.exists():
+        candidate = base / f"outputs_classified_{version}-run{number}"
+        number += 1
+    return candidate
+
+
+def seed_cache(
+    output_dir: Path,
+    seed_dir: Path,
+    *,
+    model: str | None,
+    effort: str | None,
+    full_reclassify: bool = False,
+) -> Path | None:
+    """Seed the new run's cache from a published release; return its CSV, or None.
+
+    The cache is stamped with the settings the release was actually produced
+    with (its run_metadata.json). Reuse is refused when those differ from the
+    settings this run requests (model, prompt version, effort, taxonomy
+    version, and the rendered prompt's hash where the release recorded one),
+    because the classifier would otherwise accept the old labels as output of
+    the new settings. None means a full run: no published classifications, or
+    --full-reclassify. Makes no API calls.
+    """
+    from analysis.llm_theme_analysis_v3 import static_prompt_sha256
+
+    cache_path = output_dir / "llm_layer_cache.json"
+    if cache_path.exists():
+        raise FileExistsError(f"{cache_path} already exists; a run must start from a new directory")
+    seed_csv = seed_dir / "layer_classifications.csv"
+    if full_reclassify:
+        print("[classify] --full-reclassify: every record is classified afresh")
+        return None
+    if not seed_csv.exists():
+        print(f"[classify] no previous classifications at {seed_csv}; full run")
+        return None
+    source = release_settings(str(seed_dir))
+    requested = requested_settings(model, effort)
+    differences = [
+        f"{key} {source[key]} -> {requested[key]}"
+        for key in SETTINGS_KEYS
+        if source[key] != requested[key]
+    ]
+    with open(seed_dir / "run_metadata.json", encoding="utf-8") as f:
+        source_prompt_sha256 = json.load(f).get("prompt_sha256")
+    if source_prompt_sha256 and source_prompt_sha256 != static_prompt_sha256():
+        differences.append("rendered prompt changed (prompt_sha256 differs)")
+    if differences:
+        raise IncompatibleSeedError(
+            f"{seed_dir.name} was classified with different settings ("
+            + "; ".join(differences)
+            + "), so its labels cannot be reused. Pass --full-reclassify to classify "
+            "every record with the new settings."
+        )
+    entries = build_cache_entries(pd.read_csv(seed_csv, encoding="utf-8-sig"))
+    write_cache(entries, str(cache_path), **source)
+    print(f"[classify] seeded cache with {len(entries):,} entries from {seed_csv}")
+    return seed_csv
+
+
+def classify_step(
+    version: str,
+    *,
+    model: str | None,
+    effort: str | None,
+    full_reclassify: bool = False,
+) -> Path:
+    """Classify into a new directory; the served release is never written to.
+
+    The run is published only after the gates pass (see main), so a failed run
+    leaves the served release and the release pointer untouched.
+    """
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise EnvironmentError("--classify requires ANTHROPIC_API_KEY to be set")
 
-    output_dir = ANALYSIS_DIR / f"outputs_classified_{version}"
-    output_dir.mkdir(parents=True, exist_ok=True)
-
+    output_dir = new_classification_dir(version)
     # Seed the fingerprinted cache from the currently published run so only
-    # new/changed projects are sent to the API.
-    seed_csv = _current_classification_dir() / "layer_classifications.csv"
-    seed_kwargs = {}
-    if model:
-        seed_kwargs["model"] = model
-    if seed_csv.exists():
-        from analysis.llm_theme_analysis_v3 import EFFORT, MODEL, PROMPT_VERSION
-        entries = build_cache_entries(pd.read_csv(seed_csv, encoding="utf-8-sig"))
-        write_cache(
-            entries,
-            str(output_dir / "llm_layer_cache.json"),
-            model=model or MODEL,
-            prompt_version=PROMPT_VERSION,
-            effort=effort or EFFORT,
-        )
-        print(f"[classify] seeded cache with {len(entries):,} entries from {seed_csv}")
-    else:
-        print(f"[classify] no previous classifications at {seed_csv}; full run")
+    # new/changed projects are sent to the API. Checked before anything is written.
+    seed_csv = seed_cache(
+        output_dir,
+        _current_classification_dir(),
+        model=model,
+        effort=effort,
+        full_reclassify=full_reclassify,
+    )
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     command = [
         sys.executable,
@@ -461,8 +558,8 @@ def classify_step(version: str, *, model: str | None, effort: str | None) -> Pat
         command += ["--model", model]
     if effort:
         command += ["--effort", effort]
-    command += ["--run-type", "incremental_register_refresh"]
-    if seed_csv.exists():
+    command += ["--run-type", FULL_RUN_TYPE if full_reclassify else INCREMENTAL_RUN_TYPE]
+    if seed_csv is not None:
         command += ["--seed-classification-csv", str(seed_csv)]
     subprocess.run(command, check=True, cwd=PROJECT_ROOT)
     return output_dir
@@ -476,6 +573,59 @@ def update_classification_pointer(classification_dir: Path) -> None:
         json.dump(pointers, f, indent=2)
         f.write("\n")
     print(f"[pointers] dashboard classification_dir -> {pointers['classification_dir']}")
+
+
+def release_files_sha256(classification_dir: Path) -> dict[str, str]:
+    """SHA-256 of each file in a release, as git stores it (LF line endings)."""
+    return {
+        path.name: hashlib.sha256(canonical_git_text_bytes(str(path))).hexdigest()
+        for path in sorted(classification_dir.iterdir())
+        if path.is_file() and path.name != "llm_layer_cache.json"
+    }
+
+
+def record_release_history(
+    classification_dir: Path,
+    *,
+    source_snapshot_id: str,
+    history_path: Path = RELEASE_HISTORY_PATH,
+) -> None:
+    """Add a newly published release to the history and mark it current."""
+    with open(history_path, encoding="utf-8") as f:
+        history = json.load(f)
+    with open(classification_dir / "run_metadata.json", encoding="utf-8") as f:
+        metadata = json.load(f)
+    name = classification_dir.name
+    if any(entry["release"] == name for entry in history["releases"]):
+        raise ValueError(f"{name} is already in {history_path.name}")
+    entry = {
+        "release": name,
+        "in_repository": True,
+        "archived_at_tag": None,
+        **{
+            key: metadata.get(key)
+            for key in (
+                "created_at_utc", "run_type", "model", "effort", "prompt_version",
+                "taxonomy_version", "prompt_sha256",
+            )
+        },
+        "source_register": metadata.get("source_register"),
+        "source_snapshot_id": source_snapshot_id,
+        "n_projects": metadata.get("n_projects"),
+        "seeded_from": metadata.get("seed_classification_csv"),
+        "seed_cache_entries": metadata.get("seed_cache_entries"),
+        "fresh_api_classifications": metadata.get("fresh_api_classifications"),
+        "files_sha256": release_files_sha256(classification_dir),
+    }
+    source = entry["source_register"]
+    if source and source.startswith("register_snapshots/"):
+        entry["source_register"] = f"data/{source}"
+    history["releases"].append(entry)
+    history["current_release"] = name
+    with open(history_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(history, f, indent=2)
+        f.write("\n")
+    print(f"[history] recorded {name} in {history_path.name}")
 
 
 # ---------------------------------------------------------------------------
@@ -495,6 +645,9 @@ def main() -> int:
                         choices=["low", "medium", "high", "xhigh", "max"],
                         help="Reasoning effort for the classification step "
                              "(default: the pinned value in llm_theme_analysis_v3)")
+    parser.add_argument("--full-reclassify", action="store_true",
+                        help="With --classify, classify every record afresh instead of reusing "
+                             "the published release (required when model, prompt or effort change)")
     parser.add_argument("--baseline-version", default=None,
                         help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -625,7 +778,12 @@ def main() -> int:
         analytical_changed or (args.skip_fetch and args.force)
     )
     if classify_current:
-        classification_dir = classify_step(report_key, model=args.model, effort=args.effort)
+        classification_dir = classify_step(
+            report_key,
+            model=args.model,
+            effort=args.effort,
+            full_reclassify=args.full_reclassify,
+        )
         classifications_csv = classification_dir / "layer_classifications.csv"
         summary.append(f"- Classification run: {classification_dir.name}")
     elif args.classify:
@@ -643,6 +801,11 @@ def main() -> int:
         for problem in problems:
             print(f"[gate] {problem}")
         print(f"Reports written to {report_dir} - NOT publishing.")
+        if classifications_csv is not None:
+            print(
+                f"The unpublished run is in {classifications_csv.parent}; the served "
+                "release and the release pointer are unchanged."
+            )
         _emit_workflow_outcome("gate_failure")
         return 2
 
@@ -673,6 +836,7 @@ def main() -> int:
 
     if classify_current and classifications_csv is not None:
         update_classification_pointer(classifications_csv.parent)
+        record_release_history(classifications_csv.parent, source_snapshot_id=target_snapshot_id)
         summary.append("- Dashboard pointer updated to the new classification run")
 
     summary += ["", "All validation gates passed."]
