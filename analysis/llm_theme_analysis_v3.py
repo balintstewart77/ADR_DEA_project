@@ -1215,6 +1215,15 @@ def _taxonomy_version() -> str:
     return f"dict-{version}" if version else PROMPT_VERSION
 
 
+def static_prompt_sha256() -> str:
+    """SHA-256 of the rendered static prompt (instructions and taxonomy).
+
+    Recorded with every run so a change to the prompt or the dictionary it is
+    built from is visible even when no version number was bumped.
+    """
+    return hashlib.sha256(_build_static_prompt().encode("utf-8")).hexdigest()
+
+
 def write_run_metadata(
     output_dir: str,
     *,
@@ -1237,6 +1246,7 @@ def write_run_metadata(
         "effort": EFFORT,
         "prompt_version": PROMPT_VERSION,
         "taxonomy_version": _taxonomy_version(),
+        "prompt_sha256": static_prompt_sha256(),
         "cache_schema_version": CACHE_SCHEMA_VERSION,
         "n_projects": n_projects,
         "seed_cache_entries": RUN_STATS["seed_cache_entries"],

@@ -194,12 +194,20 @@ run via `data/release_pointers.json`. Use `--skip-fetch --force` to re-run
 the downstream steps on the current data; this writes refresh reports and the
 manifest, so it is not a dry run.
 
+Each classification run writes to a new directory
+(`analysis/outputs_classified_<version>`, or `-run2`, `-run3`, ... when that
+snapshot was classified before), never into the release the dashboard serves.
+The run is published, by repointing `data/release_pointers.json` and adding it to
+`analysis/classification_release_history.json`, only after the validation gates
+pass; a failed run is left unpublished and the served release is untouched.
+
 Classification reuses the published release's labels for records whose title
 and datasets are unchanged. It does so only when that release was produced with
-the same model, prompt version and effort as the new run (read from its
-`run_metadata.json`); otherwise it stops. To classify every record with new
-settings, add `--full-reclassify`. Record the release in
-`analysis/classification_release_history.json` when it replaces the served one.
+the same model, prompt version, effort and taxonomy version as the new run, and
+the same rendered prompt where its `run_metadata.json` records a prompt hash;
+otherwise it stops. To classify every record with new settings, add
+`--full-reclassify`, which starts from an empty cache and records the run as
+`full_register_reclassification`.
 
 A scheduled GitHub Actions workflow
 (`.github/workflows/register-refresh.yml`) runs the same pipeline weekly and

@@ -467,6 +467,8 @@ class UnchangedRefreshControlFlowTest(unittest.TestCase):
         ), patch.object(
             refresh_pipeline, "_canonical_file_sha256", return_value="2" * 64
         ), patch.object(
+            refresh_pipeline, "record_release_history"
+        ) as record_history, patch.object(
             refresh_pipeline, "update_classification_pointer"
         ) as update_pointer, patch.object(
             refresh_pipeline, "_emit_workflow_outcome"
@@ -477,6 +479,8 @@ class UnchangedRefreshControlFlowTest(unittest.TestCase):
             self.assertEqual(refresh_pipeline.main(), 0)
         classify.assert_called_once()
         update_pointer.assert_called_once_with(Path(tmp) / "classified")
+        record_history.assert_called_once()
+        self.assertEqual(record_history.call_args.args[0], Path(tmp) / "classified")
 
     def test_unchanged_noop_exits_before_reports_even_when_forced(self):
         manifest = load_manifest()
@@ -527,9 +531,7 @@ class SeedCacheTest(unittest.TestCase):
     """Reusing a published release must not relabel its classifications. No API calls."""
 
     def setUp(self):
-        from analysis.llm_theme_analysis_v3 import EFFORT, MODEL, PROMPT_VERSION
-
-        self.settings = {"model": MODEL, "prompt_version": PROMPT_VERSION, "effort": EFFORT}
+        self.settings = refresh_pipeline.requested_settings(None, None)
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         root = Path(self._tmp.name)
@@ -569,6 +571,7 @@ class SeedCacheTest(unittest.TestCase):
             ("model", "some-other-model"),
             ("prompt_version", "dict-0.9"),
             ("effort", "low" if self.settings["effort"] != "low" else "high"),
+            ("taxonomy_version", "dict-0.9"),
         ):
             with self.subTest(key=key):
                 self._write_metadata(**{key: value})
@@ -585,6 +588,21 @@ class SeedCacheTest(unittest.TestCase):
                 self.output_dir, self.seed_dir, model="some-other-model", effort=None
             )
         self.assertFalse((self.output_dir / "llm_layer_cache.json").exists())
+
+    def test_changed_rendered_prompt_is_refused(self):
+        self._write_metadata(prompt_sha256="0" * 64)
+        with self.assertRaisesRegex(refresh_pipeline.IncompatibleSeedError, "rendered prompt"):
+            refresh_pipeline.seed_cache(self.output_dir, self.seed_dir, model=None, effort=None)
+
+    def test_destination_with_a_cache_is_refused(self):
+        self._write_metadata()
+        self.output_dir.mkdir()
+        (self.output_dir / "llm_layer_cache.json").write_text("{}", encoding="utf-8")
+        for full in (False, True):
+            with self.subTest(full_reclassify=full), self.assertRaises(FileExistsError):
+                refresh_pipeline.seed_cache(
+                    self.output_dir, self.seed_dir, model=None, effort=None, full_reclassify=full
+                )
 
     def test_full_reclassify_skips_seeding(self):
         self._write_metadata(model="some-other-model")
@@ -604,4 +622,123 @@ class SeedCacheTest(unittest.TestCase):
         csv_path = published_classifications_csv()
         self.assertTrue(os.path.isfile(csv_path), csv_path)
         settings = release_settings(os.path.dirname(csv_path))
-        self.assertEqual(set(settings), {"model", "prompt_version", "effort"})
+        self.assertEqual(set(settings), {"model", "prompt_version", "effort", "taxonomy_version"})
+
+
+class ClassifyStepIsolationTest(unittest.TestCase):
+    """A classification run never writes into the served release. No API calls."""
+
+    VERSION = "20261130-b9bcc1a18bc4"
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.analysis_dir = Path(self._tmp.name)
+        # The served release, with a compatible cache left in it as after a local run.
+        self.served = self.analysis_dir / f"outputs_classified_{self.VERSION}"
+        self.served.mkdir()
+        pd.DataFrame({
+            "Record ID": ["2026/001"], "Title": ["School absence"], "Datasets Used": ["NPD"],
+            "substantive_domains": ["Education & Skills"],
+            "analytical_purpose": ["Exposure-Outcome Analysis"],
+            "cross_cutting_tags": [""], "rationale": ["r"],
+        }).to_csv(self.served / "layer_classifications.csv", index=False, encoding="utf-8-sig")
+        settings = refresh_pipeline.requested_settings(None, None)
+        (self.served / "run_metadata.json").write_text(json.dumps(settings), encoding="utf-8")
+        entries = refresh_pipeline.build_cache_entries(
+            pd.read_csv(self.served / "layer_classifications.csv", encoding="utf-8-sig")
+        )
+        refresh_pipeline.write_cache(entries, str(self.served / "llm_layer_cache.json"), **settings)
+        self.served_before = self._hashes(self.served)
+
+    @staticmethod
+    def _hashes(folder):
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
+
+    def _run(self, **kwargs):
+        commands = []
+
+        def fake_run(command, **_):
+            commands.append(command)
+            out = Path(command[command.index("--output-dir") + 1])
+            # A broken classifier output, as a failed run might leave.
+            (out / "layer_classifications.csv").write_text("not,valid\n", encoding="utf-8")
+
+        with patch.object(refresh_pipeline, "ANALYSIS_DIR", self.analysis_dir), patch.object(
+            refresh_pipeline, "_current_classification_dir", return_value=self.served
+        ), patch.object(refresh_pipeline.subprocess, "run", side_effect=fake_run), patch.dict(
+            os.environ, {"ANTHROPIC_API_KEY": "test-key-not-used"}
+        ):
+            output_dir = refresh_pipeline.classify_step(
+                self.VERSION, model=None, effort=None, **kwargs
+            )
+        return output_dir, commands[0]
+
+    def test_full_reclassify_starts_from_an_empty_new_directory(self):
+        output_dir, command = self._run(full_reclassify=True)
+        self.assertNotEqual(output_dir, self.served)
+        self.assertEqual(output_dir.name, f"outputs_classified_{self.VERSION}-run2")
+        self.assertFalse((output_dir / "llm_layer_cache.json").exists())
+        self.assertIn(refresh_pipeline.FULL_RUN_TYPE, command)
+        self.assertNotIn("--seed-classification-csv", command)
+        self.assertEqual(self._hashes(self.served), self.served_before)
+
+    def test_incremental_run_seeds_a_new_directory_and_leaves_the_release_alone(self):
+        output_dir, command = self._run()
+        self.assertNotEqual(output_dir, self.served)
+        self.assertTrue((output_dir / "llm_layer_cache.json").exists())
+        self.assertIn(refresh_pipeline.INCREMENTAL_RUN_TYPE, command)
+        self.assertEqual(self._hashes(self.served), self.served_before)
+
+    def test_each_run_gets_its_own_directory(self):
+        first, _ = self._run()
+        second, _ = self._run()
+        self.assertEqual(
+            [first.name, second.name],
+            [f"outputs_classified_{self.VERSION}-run2", f"outputs_classified_{self.VERSION}-run3"],
+        )
+
+
+class ReleaseHistoryTest(unittest.TestCase):
+    def test_history_matches_the_served_release(self):
+        history = json.loads(refresh_pipeline.RELEASE_HISTORY_PATH.read_text(encoding="utf-8"))
+        served = refresh_pipeline._current_classification_dir()
+        self.assertEqual(history["current_release"], served.name)
+        entry = next(e for e in history["releases"] if e["release"] == served.name)
+        self.assertTrue(entry["in_repository"])
+        self.assertEqual(entry["files_sha256"], refresh_pipeline.release_files_sha256(served))
+        manifest = load_manifest(str(refresh_pipeline.DATA_DIR))
+        snapshot_ids = {s["snapshot_id"] for s in manifest["content_snapshots"]}
+        for release in history["releases"]:
+            self.assertIn(release["source_snapshot_id"], snapshot_ids, release["release"])
+
+    def test_publishing_adds_the_release_and_marks_it_current(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            history_path = tmp / "history.json"
+            history_path.write_text(json.dumps({
+                "current_release": "outputs_classified_old", "releases": [{"release": "outputs_classified_old"}],
+            }), encoding="utf-8")
+            release = tmp / "outputs_classified_new"
+            release.mkdir()
+            (release / "layer_classifications.csv").write_bytes(b"a\r\n1\r\n")
+            (release / "run_metadata.json").write_text(json.dumps({
+                "model": "m", "effort": "high", "prompt_version": "p", "taxonomy_version": "t",
+                "source_register": "register_snapshots/abc/canonical.csv", "n_projects": 1,
+            }), encoding="utf-8")
+            refresh_pipeline.record_release_history(
+                release, source_snapshot_id="sha256:abc", history_path=history_path
+            )
+            history = json.loads(history_path.read_text(encoding="utf-8"))
+            self.assertEqual(history["current_release"], "outputs_classified_new")
+            entry = history["releases"][-1]
+            self.assertEqual(entry["source_register"], "data/register_snapshots/abc/canonical.csv")
+            self.assertEqual(entry["source_snapshot_id"], "sha256:abc")
+            self.assertEqual(
+                entry["files_sha256"]["layer_classifications.csv"],
+                hashlib.sha256(b"a\n1\n").hexdigest(),
+            )
+            with self.assertRaises(ValueError):
+                refresh_pipeline.record_release_history(
+                    release, source_snapshot_id="sha256:abc", history_path=history_path
+                )

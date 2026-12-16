@@ -50,8 +50,10 @@ ANALYSIS_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(ANALYSIS_DIR)
 RELEASE_POINTERS_PATH = os.path.join(PROJECT_ROOT, "data", "release_pointers.json")
 
-# The settings a cache must record, as the classifier checks them in load_cache.
-SETTINGS_KEYS = ("model", "prompt_version", "effort")
+# The settings that must match before a release's labels can be reused: the
+# classifier checks model, prompt version and effort in load_cache; taxonomy
+# version is checked here because the prompt is built from the dictionary.
+SETTINGS_KEYS = ("model", "prompt_version", "effort", "taxonomy_version")
 
 REQUIRED_COLUMNS = [
     "Record ID",
@@ -132,6 +134,7 @@ def write_cache(
     model: str,
     prompt_version: str,
     effort: str | None = None,
+    taxonomy_version: str | None = None,
 ) -> None:
     meta = {
         "cache_schema_version": CACHE_SCHEMA_VERSION,
@@ -140,6 +143,8 @@ def write_cache(
     }
     if effort is not None:
         meta["effort"] = effort
+    if taxonomy_version is not None:
+        meta["taxonomy_version"] = taxonomy_version
     payload = {
         "__meta__": meta,
         "entries": entries,
