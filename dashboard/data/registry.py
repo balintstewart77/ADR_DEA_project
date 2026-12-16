@@ -57,10 +57,25 @@ DATA_SOURCE_LABEL = "UKSA accredited-project register"
 
 # Detect whether the latest year is incomplete (data doesn't cover the full year)
 _partial_year = int(_max_date.year) if (_max_date is not None and _max_date.month < 12) else None
+# ...and whether the first year is: the register starts part-way through it.
+_min_date = df_all["Accreditation Date"].min() if len(df_all) else None
+_partial_start_year = (
+    int(_min_date.year) if (_min_date is not None and _min_date.month > 1) else None
+)
+_partial_start_count = (
+    int((df_all["Accreditation Date"].dt.year == _partial_start_year).sum())
+    if _partial_start_year else 0
+)
 PARTIAL_YEAR_INFO = PartialYearInfo(
     year=_partial_year,
     label=f"{_partial_year}*" if _partial_year else None,
     note=f"* {_partial_year} data covers Jan–{_max_date.strftime('%b')} only" if _partial_year else "",
+    start_year=_partial_start_year,
+    start_note=(
+        f"* {_partial_start_year} data starts in {_min_date.strftime('%b')} "
+        f"({_partial_start_count} entries)"
+        if _partial_start_year else ""
+    ),
 )
 
 TOTAL_PROJECTS = len(df_all)

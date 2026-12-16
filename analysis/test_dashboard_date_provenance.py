@@ -29,6 +29,34 @@ def test_public_coverage_date_is_computed_from_loaded_register_data():
     assert PARTIAL_YEAR_INFO.note == (
         f"* {maximum.year} data covers Jan–{maximum.strftime('%b')} only"
     )
+    # The register starts part-way through its first year (March 2019).
+    minimum = df_all["Accreditation Date"].min()
+    first_year_count = int((df_all["Accreditation Date"].dt.year == minimum.year).sum())
+    assert PARTIAL_YEAR_INFO.start_year == minimum.year
+    assert PARTIAL_YEAR_INFO.start_note == (
+        f"* {minimum.year} data starts in {minimum.strftime('%b')} ({first_year_count} entries)"
+    )
+
+
+def test_partial_year_footnote_names_only_the_partial_years_shown():
+    from dashboard.charts.template import _annotate_partial_year, partial_year_note
+    import plotly.graph_objects as go
+
+    info = PARTIAL_YEAR_INFO._replace(
+        year=2026, note="* 2026 data covers Jan–Nov only",
+        start_year=2019, start_note="* 2019 data starts in Mar (22 entries)",
+    )
+    assert partial_year_note(info, [2019, 2020, 2026]) == (
+        "* 2019 data starts in Mar (22 entries); 2026 data covers Jan–Nov only"
+    )
+    assert partial_year_note(info, [2020, 2026]) == "* 2026 data covers Jan–Nov only"
+    assert partial_year_note(info, [2019, 2020]) == "* 2019 data starts in Mar (22 entries)"
+    assert partial_year_note(info, [2021, 2022]) == ""
+
+    fig = _annotate_partial_year(go.Figure(), years=[2019, 2020, 2026], partial_year_info=info)
+    assert list(fig.layout.xaxis.ticktext) == ["2019*", "2020", "2026*"]
+    fig = _annotate_partial_year(go.Figure(), years=[2021, 2022], partial_year_info=info)
+    assert not fig.layout.annotations
 
 
 def test_public_provenance_uses_human_readable_source_not_internal_snapshot_path():

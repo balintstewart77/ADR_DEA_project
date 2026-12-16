@@ -77,18 +77,51 @@ def annotate_empty(fig: go.Figure, is_empty: bool) -> go.Figure:
     return fig
 
 
+PARTIAL_YEAR_NOTE_NAME = "partial-year-note"
+
+
+def partial_years(partial_year_info) -> set[int]:
+    """The years the register covers only in part: its first and/or its last."""
+    if not partial_year_info:
+        return set()
+    return {
+        int(year)
+        for year in (partial_year_info.year, getattr(partial_year_info, "start_year", None))
+        if year
+    }
+
+
+def partial_year_note(partial_year_info, years=None) -> str:
+    """Footnote for the partial years among ``years`` (all of them if None)."""
+    shown = partial_years(partial_year_info)
+    if years is not None:
+        shown &= {int(year) for year in years}
+    parts = []
+    if getattr(partial_year_info, "start_year", None) in shown:
+        parts.append(partial_year_info.start_note)
+    if partial_year_info and partial_year_info.year in shown:
+        parts.append(partial_year_info.note)
+    # One asterisk for the whole footnote: "* 2019 ...; 2026 ...".
+    return "; ".join([parts[0], *(part.removeprefix("* ") for part in parts[1:])]) if parts else ""
+
+
 def _annotate_partial_year(fig: go.Figure, years=None, partial_year_info=None) -> go.Figure:
-    """Add a footnote and asterisked x-tick for the partial final year."""
-    if not partial_year_info or not partial_year_info.year:
+    """Asterisk the x-ticks of partial years and footnote them.
+
+    The footnote is named PARTIAL_YEAR_NOTE_NAME so charts can reposition it.
+    """
+    partial = partial_years(partial_year_info)
+    if not partial:
         return fig
     if years is not None:
         tickvals = sorted(years)
-        if partial_year_info.year not in set(tickvals):
+        if not partial & set(tickvals):
             return fig
-        ticktext = [f"{yr}*" if yr == partial_year_info.year else str(yr) for yr in tickvals]
+        ticktext = [f"{yr}*" if yr in partial else str(yr) for yr in tickvals]
         fig.update_xaxes(tickvals=tickvals, ticktext=ticktext)
     fig.add_annotation(
-        text=partial_year_info.note,
+        name=PARTIAL_YEAR_NOTE_NAME,
+        text=partial_year_note(partial_year_info, years),
         xref="paper", yref="paper",
         x=1, y=-0.12, showarrow=False,
         font=dict(size=10, color="#7f8c8d"),

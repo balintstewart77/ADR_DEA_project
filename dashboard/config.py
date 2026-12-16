@@ -248,4 +248,11 @@ _PROJECT_ID_KEY_COL = "_project_id_key"
 _MERGE_PROJECT_ID_KEY_COL = "_merge_project_id_key"
 _MERGE_TITLE_KEY_COL = "_merge_title_key"
 
-PartialYearInfo = namedtuple("PartialYearInfo", ["year", "label", "note"])
+# year/label/note describe the incomplete final year. start_year/start_note
+# describe a first year the register covers only in part (it began in March
+# 2019, with most of that year's entries from October onwards).
+PartialYearInfo = namedtuple(
+    "PartialYearInfo",
+    ["year", "label", "note", "start_year", "start_note"],
+    defaults=(None, ""),
+)

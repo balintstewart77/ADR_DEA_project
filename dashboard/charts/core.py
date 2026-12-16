@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-from dashboard.charts.template import _apply_common, _annotate_partial_year
+from dashboard.charts.template import _apply_common, _annotate_partial_year, partial_years
 from dashboard.config import PRIMARY_BAR, SECONDARY_BAR
 
 
@@ -32,11 +32,9 @@ def make_quarterly_chart(df: pd.DataFrame) -> go.Figure:
 def make_yearly_chart(df: pd.DataFrame, partial_year_info=None) -> go.Figure:
     yearly = df.groupby("Year")["Project ID"].count().reset_index()
     yearly.columns = ["Year", "Projects"]
-    # Use a lighter colour for the partial final year
-    colours = [
-        SECONDARY_BAR if (not partial_year_info or yr != partial_year_info.year) else "#f4a582"
-        for yr in yearly["Year"]
-    ]
+    # Use a lighter colour for partial years (the register's first and last)
+    partial = partial_years(partial_year_info)
+    colours = ["#f4a582" if yr in partial else SECONDARY_BAR for yr in yearly["Year"]]
     fig = go.Figure(go.Bar(
         x=yearly["Year"], y=yearly["Projects"],
         marker_color=colours,

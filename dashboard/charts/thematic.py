@@ -4,7 +4,12 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from dashboard.charts.template import CHART_HEIGHT, _apply_common, _annotate_partial_year
+from dashboard.charts.template import (
+    CHART_HEIGHT,
+    PARTIAL_YEAR_NOTE_NAME,
+    _annotate_partial_year,
+    _apply_common,
+)
 from dashboard.data.deterministic import display_deterministic_value
 
 
@@ -383,12 +388,11 @@ def make_record_linkage_trend(
         # The shared helper footnotes below the axis, where the direct labels
         # and the asterisked final tick already sit. Move it to the free space
         # opposite the subtitle instead.
-        note = getattr(partial_year_info, "note", "")
         # The combined subtitle is long enough to reach the note on the same
         # line, so it drops to the row the hidden legend would have used.
         note_y = 1.06 if combined_view else 1.14
         for annotation in fig.layout.annotations:
-            if note and annotation.text == note:
+            if annotation.name == PARTIAL_YEAR_NOTE_NAME:
                 annotation.update(x=1, y=note_y, xanchor="right", yanchor="bottom")
     return _apply_common(fig, height=height)
 
@@ -595,7 +599,7 @@ def make_domain_breadth_trend(
     has_partial_period_annotation = False
     if partial_period_note:
         for annotation in fig.layout.annotations or []:
-            if annotation.text == partial_period_note:
+            if annotation.text == partial_period_note or annotation.name == PARTIAL_YEAR_NOTE_NAME:
                 annotation.update(y=-0.28, yanchor="top")
                 has_partial_period_annotation = True
     if unclear_only_count or explicit_empty_count:
