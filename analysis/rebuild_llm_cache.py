@@ -8,9 +8,15 @@ that CSV — including content fingerprints computed from the Title and
 only pays API calls for new or changed projects instead of re-classifying the
 whole register.
 
-Usage:
+The cache records the model, prompt version and effort the classifications were
+produced with, read from the release's own ``run_metadata.json``, so the
+classifier never mistakes them for output of different settings.
+
+Usage (by default it reads the published release in data/release_pointers.json;
+the output path is required and belongs in a gitignored working folder):
+    python -m analysis.rebuild_llm_cache --output analysis/outputs_v3/llm_layer_cache.json
     python -m analysis.rebuild_llm_cache \
-        --classifications analysis/outputs_v4_8_rc2/layer_classifications.csv \
+        --classifications analysis/outputs_classified_<version>/layer_classifications.csv \
         --output analysis/outputs_v3/llm_layer_cache.json
 """
 
@@ -26,8 +32,6 @@ import pandas as pd
 try:
     from analysis.llm_theme_analysis_v3 import (
         CACHE_SCHEMA_VERSION,
-        MODEL,
-        PROMPT_VERSION,
         RATIONALE_PLACEHOLDER,
         _classification_fingerprint,
         _sanitise_prompt_text,
@@ -36,8 +40,6 @@ try:
 except ModuleNotFoundError:
     from llm_theme_analysis_v3 import (  # type: ignore
         CACHE_SCHEMA_VERSION,
-        MODEL,
-        PROMPT_VERSION,
         RATIONALE_PLACEHOLDER,
         _classification_fingerprint,
         _sanitise_prompt_text,
@@ -45,8 +47,11 @@ except ModuleNotFoundError:
     )
 
 ANALYSIS_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_CLASSIFICATIONS = os.path.join(ANALYSIS_DIR, "outputs_v4_8_rc2", "layer_classifications.csv")
-DEFAULT_OUTPUT = os.path.join(ANALYSIS_DIR, "outputs_v3", "llm_layer_cache.json")
+PROJECT_ROOT = os.path.dirname(ANALYSIS_DIR)
+RELEASE_POINTERS_PATH = os.path.join(PROJECT_ROOT, "data", "release_pointers.json")
+
+# The settings a cache must record, as the classifier checks them in load_cache.
+SETTINGS_KEYS = ("model", "prompt_version", "effort")
 
 REQUIRED_COLUMNS = [
     "Record ID",
@@ -55,6 +60,32 @@ REQUIRED_COLUMNS = [
     "substantive_domains",
     "analytical_purpose",
 ]
+
+
+def published_classifications_csv(pointers_path: str = RELEASE_POINTERS_PATH) -> str:
+    """The layer_classifications.csv of the release the dashboard serves."""
+    with open(pointers_path, encoding="utf-8") as f:
+        classification_dir = json.load(f)["classification_dir"]
+    return os.path.join(PROJECT_ROOT, *classification_dir.split("/"), "layer_classifications.csv")
+
+
+def release_settings(classification_dir: str) -> dict[str, str]:
+    """Model, prompt version and effort a release was produced with.
+
+    Read from the release's run_metadata.json, never assumed from the current
+    classifier defaults. A release without that record cannot seed a cache.
+    """
+    path = os.path.join(classification_dir, "run_metadata.json")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(
+            f"{path} is missing, so the settings that produced these classifications are unknown"
+        )
+    with open(path, encoding="utf-8") as f:
+        metadata = json.load(f)
+    missing = [key for key in SETTINGS_KEYS if not metadata.get(key)]
+    if missing:
+        raise ValueError(f"{path} does not record {', '.join(missing)}")
+    return {key: str(metadata[key]) for key in SETTINGS_KEYS}
 
 
 def _split_joined(value) -> list[str]:
@@ -132,26 +163,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Rebuild llm_layer_cache.json from a layer_classifications.csv"
     )
-    parser.add_argument("--classifications", default=DEFAULT_CLASSIFICATIONS)
-    parser.add_argument("--output", default=DEFAULT_OUTPUT)
     parser.add_argument(
-        "--model",
-        default=MODEL,
-        help="Model recorded in cache meta; must match the model the classifier will run with",
+        "--classifications",
+        default=None,
+        help="layer_classifications.csv to rebuild from (default: the published release)",
     )
     parser.add_argument(
-        "--prompt-version",
-        default=PROMPT_VERSION,
-        help="Prompt version recorded in cache meta; must match the classifier's PROMPT_VERSION",
+        "--output",
+        required=True,
+        help="Where to write the cache; keep it in a gitignored working folder",
     )
     args = parser.parse_args()
 
-    classifications = pd.read_csv(args.classifications, encoding="utf-8-sig")
+    classifications_csv = args.classifications or published_classifications_csv()
+    settings = release_settings(os.path.dirname(os.path.abspath(classifications_csv)))
+    classifications = pd.read_csv(classifications_csv, encoding="utf-8-sig")
     entries = build_cache_entries(classifications)
-    write_cache(entries, args.output, model=args.model, prompt_version=args.prompt_version)
+    write_cache(entries, args.output, **settings)
     print(
-        f"Rebuilt cache with {len(entries):,} entries "
-        f"(schema v{CACHE_SCHEMA_VERSION}, prompt {args.prompt_version}, model {args.model})"
+        f"Rebuilt cache with {len(entries):,} entries from {classifications_csv} "
+        f"(schema v{CACHE_SCHEMA_VERSION}, prompt {settings['prompt_version']}, "
+        f"model {settings['model']}, effort {settings['effort']})"
     )
     print(f"Wrote {args.output}")
 

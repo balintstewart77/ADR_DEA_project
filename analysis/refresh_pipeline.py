@@ -69,7 +69,12 @@ from analysis.derive_register_properties import (  # noqa: E402
     load_reference,
     run as derive_run,
 )
-from analysis.rebuild_llm_cache import build_cache_entries, write_cache  # noqa: E402
+from analysis.rebuild_llm_cache import (  # noqa: E402
+    SETTINGS_KEYS,
+    build_cache_entries,
+    release_settings,
+    write_cache,
+)
 
 ANALYSIS_DIR = PROJECT_ROOT / "analysis"
 REFRESH_DIR = ANALYSIS_DIR / "outputs_refresh"
@@ -423,33 +428,81 @@ def _current_classification_dir() -> Path:
     return PROJECT_ROOT / Path(*pointers["classification_dir"].split("/"))
 
 
-def classify_step(version: str, *, model: str | None, effort: str | None) -> Path:
+class IncompatibleSeedError(RuntimeError):
+    """The published release was produced with different classifier settings."""
+
+
+def seed_cache(
+    output_dir: Path,
+    seed_dir: Path,
+    *,
+    model: str | None,
+    effort: str | None,
+    full_reclassify: bool = False,
+) -> Path | None:
+    """Seed the new run's cache from a published release; return its CSV, or None.
+
+    The cache is stamped with the settings the release was actually produced
+    with (its run_metadata.json). Reuse is refused when those differ from the
+    settings this run requests, because the classifier would otherwise accept
+    the old labels as output of the new settings. None means a full run: no
+    published classifications, or --full-reclassify. Makes no API calls.
+    """
+    from analysis.llm_theme_analysis_v3 import EFFORT, MODEL, PROMPT_VERSION
+
+    seed_csv = seed_dir / "layer_classifications.csv"
+    if full_reclassify:
+        print("[classify] --full-reclassify: every record is classified afresh")
+        return None
+    if not seed_csv.exists():
+        print(f"[classify] no previous classifications at {seed_csv}; full run")
+        return None
+    source = release_settings(str(seed_dir))
+    requested = {
+        "model": model or MODEL,
+        "prompt_version": PROMPT_VERSION,
+        "effort": effort or EFFORT,
+    }
+    differences = [
+        f"{key} {source[key]} -> {requested[key]}"
+        for key in SETTINGS_KEYS
+        if source[key] != requested[key]
+    ]
+    if differences:
+        raise IncompatibleSeedError(
+            f"{seed_dir.name} was classified with different settings ("
+            + "; ".join(differences)
+            + "), so its labels cannot be reused. Pass --full-reclassify to classify "
+            "every record with the new settings."
+        )
+    entries = build_cache_entries(pd.read_csv(seed_csv, encoding="utf-8-sig"))
+    write_cache(entries, str(output_dir / "llm_layer_cache.json"), **source)
+    print(f"[classify] seeded cache with {len(entries):,} entries from {seed_csv}")
+    return seed_csv
+
+
+def classify_step(
+    version: str,
+    *,
+    model: str | None,
+    effort: str | None,
+    full_reclassify: bool = False,
+) -> Path:
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise EnvironmentError("--classify requires ANTHROPIC_API_KEY to be set")
 
     output_dir = ANALYSIS_DIR / f"outputs_classified_{version}"
-    output_dir.mkdir(parents=True, exist_ok=True)
-
     # Seed the fingerprinted cache from the currently published run so only
-    # new/changed projects are sent to the API.
-    seed_csv = _current_classification_dir() / "layer_classifications.csv"
-    seed_kwargs = {}
-    if model:
-        seed_kwargs["model"] = model
-    if seed_csv.exists():
-        from analysis.llm_theme_analysis_v3 import EFFORT, MODEL, PROMPT_VERSION
-        entries = build_cache_entries(pd.read_csv(seed_csv, encoding="utf-8-sig"))
-        write_cache(
-            entries,
-            str(output_dir / "llm_layer_cache.json"),
-            model=model or MODEL,
-            prompt_version=PROMPT_VERSION,
-            effort=effort or EFFORT,
-        )
-        print(f"[classify] seeded cache with {len(entries):,} entries from {seed_csv}")
-    else:
-        print(f"[classify] no previous classifications at {seed_csv}; full run")
+    # new/changed projects are sent to the API. Checked before anything is written.
+    seed_csv = seed_cache(
+        output_dir,
+        _current_classification_dir(),
+        model=model,
+        effort=effort,
+        full_reclassify=full_reclassify,
+    )
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     command = [
         sys.executable,
@@ -462,7 +515,7 @@ def classify_step(version: str, *, model: str | None, effort: str | None) -> Pat
     if effort:
         command += ["--effort", effort]
     command += ["--run-type", "incremental_register_refresh"]
-    if seed_csv.exists():
+    if seed_csv is not None:
         command += ["--seed-classification-csv", str(seed_csv)]
     subprocess.run(command, check=True, cwd=PROJECT_ROOT)
     return output_dir
@@ -495,6 +548,9 @@ def main() -> int:
                         choices=["low", "medium", "high", "xhigh", "max"],
                         help="Reasoning effort for the classification step "
                              "(default: the pinned value in llm_theme_analysis_v3)")
+    parser.add_argument("--full-reclassify", action="store_true",
+                        help="With --classify, classify every record afresh instead of reusing "
+                             "the published release (required when model, prompt or effort change)")
     parser.add_argument("--baseline-version", default=None,
                         help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -625,7 +681,12 @@ def main() -> int:
         analytical_changed or (args.skip_fetch and args.force)
     )
     if classify_current:
-        classification_dir = classify_step(report_key, model=args.model, effort=args.effort)
+        classification_dir = classify_step(
+            report_key,
+            model=args.model,
+            effort=args.effort,
+            full_reclassify=args.full_reclassify,
+        )
         classifications_csv = classification_dir / "layer_classifications.csv"
         summary.append(f"- Classification run: {classification_dir.name}")
     elif args.classify:

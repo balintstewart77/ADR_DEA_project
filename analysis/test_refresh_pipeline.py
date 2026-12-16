@@ -521,3 +521,87 @@ class UnchangedRefreshControlFlowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SeedCacheTest(unittest.TestCase):
+    """Reusing a published release must not relabel its classifications. No API calls."""
+
+    def setUp(self):
+        from analysis.llm_theme_analysis_v3 import EFFORT, MODEL, PROMPT_VERSION
+
+        self.settings = {"model": MODEL, "prompt_version": PROMPT_VERSION, "effort": EFFORT}
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        root = Path(self._tmp.name)
+        self.seed_dir = root / "outputs_classified_previous"
+        self.output_dir = root / "outputs_classified_new"
+        self.seed_dir.mkdir()
+        pd.DataFrame({
+            "Record ID": ["2026/001", "2026/002"],
+            "Title": ["School absence and attainment", "Firm productivity"],
+            "Datasets Used": ["NPD", "ABS"],
+            "substantive_domains": ["Education & Skills", "Business & Productivity"],
+            "analytical_purpose": ["Exposure-Outcome Analysis", "Descriptive Measurement"],
+            "cross_cutting_tags": ["", ""],
+            "rationale": ["r1", "r2"],
+        }).to_csv(self.seed_dir / "layer_classifications.csv", index=False, encoding="utf-8-sig")
+
+    def _write_metadata(self, **overrides):
+        metadata = {**self.settings, **overrides}
+        (self.seed_dir / "run_metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+
+    def _cache(self):
+        return json.loads((self.output_dir / "llm_layer_cache.json").read_text(encoding="utf-8"))
+
+    def test_matching_settings_seed_with_the_release_metadata(self):
+        self._write_metadata()
+        seed_csv = refresh_pipeline.seed_cache(
+            self.output_dir, self.seed_dir, model=None, effort=None
+        )
+        self.assertEqual(seed_csv, self.seed_dir / "layer_classifications.csv")
+        cache = self._cache()
+        self.assertEqual(len(cache["entries"]), 2)
+        for key, value in self.settings.items():
+            self.assertEqual(cache["__meta__"][key], value)
+
+    def test_changed_model_prompt_or_effort_is_refused(self):
+        for key, value in (
+            ("model", "some-other-model"),
+            ("prompt_version", "dict-0.9"),
+            ("effort", "low" if self.settings["effort"] != "low" else "high"),
+        ):
+            with self.subTest(key=key):
+                self._write_metadata(**{key: value})
+                with self.assertRaisesRegex(refresh_pipeline.IncompatibleSeedError, key):
+                    refresh_pipeline.seed_cache(
+                        self.output_dir, self.seed_dir, model=None, effort=None
+                    )
+                self.assertFalse((self.output_dir / "llm_layer_cache.json").exists())
+
+    def test_requesting_a_different_model_is_refused(self):
+        self._write_metadata()
+        with self.assertRaisesRegex(refresh_pipeline.IncompatibleSeedError, "full-reclassify"):
+            refresh_pipeline.seed_cache(
+                self.output_dir, self.seed_dir, model="some-other-model", effort=None
+            )
+        self.assertFalse((self.output_dir / "llm_layer_cache.json").exists())
+
+    def test_full_reclassify_skips_seeding(self):
+        self._write_metadata(model="some-other-model")
+        seed_csv = refresh_pipeline.seed_cache(
+            self.output_dir, self.seed_dir, model="new-model", effort=None, full_reclassify=True
+        )
+        self.assertIsNone(seed_csv)
+        self.assertFalse((self.output_dir / "llm_layer_cache.json").exists())
+
+    def test_release_without_metadata_cannot_seed(self):
+        with self.assertRaises(FileNotFoundError):
+            refresh_pipeline.seed_cache(self.output_dir, self.seed_dir, model=None, effort=None)
+
+    def test_published_release_rebuilds_with_its_own_settings(self):
+        from analysis.rebuild_llm_cache import published_classifications_csv, release_settings
+
+        csv_path = published_classifications_csv()
+        self.assertTrue(os.path.isfile(csv_path), csv_path)
+        settings = release_settings(os.path.dirname(csv_path))
+        self.assertEqual(set(settings), {"model", "prompt_version", "effort"})
