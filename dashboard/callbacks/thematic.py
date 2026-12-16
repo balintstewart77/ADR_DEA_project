@@ -28,10 +28,9 @@ from dashboard.charts.thematic import (
     make_thematic_trend, make_thematic_totals_bar, make_tag_domain_bar,
     make_cross_heatmap,
     make_domain_cooccurrence, make_latent_demand_cooccurrence,
-    make_compact_distribution_bar,
-    make_record_linkage_trend, make_domain_record_linkage_breakdown,
+    make_domain_record_linkage_breakdown,
     make_domain_linkage_map,
-    make_researcher_sector_cooccurrence, make_domain_breadth_trend,
+    make_domain_breadth_trend,
 )
 from dashboard.components.data_grid import page_size_patch
 from dashboard.config import DOMAIN_COLOURS, PURPOSE_COLOURS, TAG_COLOURS
@@ -349,12 +348,6 @@ def register(app):
     @app.callback(
         Output("thematic-domain-totals", "figure"),
         Output("thematic-purpose-totals", "figure"),
-        Output("deterministic-researcher-sector-cooccurrence", "figure"),
-        Output("deterministic-record-linkage-distribution", "figure"),
-        Output("deterministic-collection-method-distribution", "figure"),
-        Output("deterministic-temporal-structure-distribution", "figure"),
-        Output("deterministic-unit-distribution", "figure"),
-        Output("deterministic-researcher-sector-distribution", "figure"),
         Output("thematic-project-count", "children"),
         Output("thematic-tagged-summary", "children"),
         Output("thematic-latent-demand-summary", "children"),
@@ -373,51 +366,7 @@ def register(app):
             "Projects by Purpose", height=380,
         )
 
-        researcher_sector_cooccurrence = make_researcher_sector_cooccurrence(
-            data["df_researcher_sector_cooccurrence"],
-            excluded_count=data["RESEARCHER_SECTOR_EXCLUDED_COUNT"],
-        )
-        record_linkage_distribution = make_compact_distribution_bar(
-            data["df_record_linkage_totals"],
-            "record_linkage",
-            "Record Linkage",
-            height=280,
-        )
-        collection_method_distribution = make_compact_distribution_bar(
-            data["df_collection_method_totals"],
-            "collection_method",
-            "Collection method",
-            multi_count=True,
-            height=280,
-        )
-        temporal_structure_distribution = make_compact_distribution_bar(
-            data["df_temporal_structure_totals"],
-            "temporal_structure",
-            "Temporal structure",
-            multi_count=True,
-            height=280,
-        )
-        unit_distribution = make_compact_distribution_bar(
-            data["df_unit_totals"],
-            "unit_of_observation",
-            "Unit of observation",
-            multi_count=True,
-            height=280,
-        )
-        researcher_sector_distribution = make_compact_distribution_bar(
-            data["df_researcher_sector_totals"],
-            "researcher_sector",
-            "Researcher sector",
-            multi_count=True,
-            height=280,
-        )
-
-        figures = (
-            domain_totals, purpose_totals, researcher_sector_cooccurrence,
-            record_linkage_distribution, collection_method_distribution,
-            temporal_structure_distribution, unit_distribution,
-            researcher_sector_distribution,
-        )
+        figures = (domain_totals, purpose_totals)
         tagged_summary = (
             f"At least one tag applies to {data['THEMATIC_TAGGED_COUNT']:,} of "
             f"{data['THEMATIC_PROJECT_COUNT']:,} selected classified projects."
@@ -615,106 +564,12 @@ def register(app):
         return annotate_empty(fig, data["THEMATIC_PROJECT_COUNT"] == 0)
 
     @app.callback(
-        Output("deterministic-record-linkage-trend", "figure"),
-        Input("deterministic-record-linkage-trend-metric", "value"),
-        Input("deterministic-record-linkage-trend-view", "value"),
-        Input("deterministic-record-linkage-trend-granularity", "value"),
-        Input("portfolio-accreditation-year-filter", "value"),
-    )
-    def update_record_linkage_trend(metric, view, granularity, year_selection):
-        data = _aggregates(year_selection)
-        selected_granularity = granularity or "year"
-        source = (
-            data["df_record_linkage_by_quarter"]
-            if selected_granularity == "quarter"
-            else data["df_record_linkage_by_year"]
-        )
-        fig = make_record_linkage_trend(
-            source,
-            metric=metric or "pct",
-            granularity=selected_granularity,
-            partial_year_info=PARTIAL_YEAR_INFO,
-            view=view or "any",
-        )
-        return annotate_empty(fig, data["THEMATIC_PROJECT_COUNT"] == 0)
-
-    @app.callback(
         Output("deterministic-domain-linkage-map", "figure"),
         Input("portfolio-accreditation-year-filter", "value"),
     )
     def update_domain_linkage_map(year_selection):
         data = _aggregates(year_selection)
         fig = make_domain_linkage_map(data["df_record_linkage_domain_pairs"])
-        return annotate_empty(fig, data["THEMATIC_PROJECT_COUNT"] == 0)
-
-    _MULTI_COUNT_NOTE = "Multi-count: a project carrying both values counts in both lines."
-
-    def _facet_trend_figure(df_by_year, category_col, colours, metric, title):
-        fig = make_thematic_trend(
-            df_by_year, category_col, colours, metric_col(metric), title,
-            height=CHART_HEIGHT,
-            partial_year_info=PARTIAL_YEAR_INFO,
-        )
-        fig.add_annotation(
-            text=_MULTI_COUNT_NOTE,
-            xref="paper", yref="paper",
-            x=0, y=1.07, showarrow=False,
-            xanchor="left", yanchor="bottom",
-            font=dict(size=10, color="#7f8c8d"),
-        )
-        return fig
-
-    @app.callback(
-        Output("deterministic-collection-method-trend", "figure"),
-        Input("deterministic-collection-method-trend-metric", "value"),
-        Input("portfolio-accreditation-year-filter", "value"),
-    )
-    def update_collection_method_trend(metric, year_selection):
-        data = _aggregates(year_selection)
-        fig = _facet_trend_figure(
-            data["df_collection_method_by_year"],
-            "collection_method",
-            {"Survey": "#e76f51", "Administrative": "#2a9d8f"},
-            metric,
-            "Collection Method Over Time",
-        )
-        return annotate_empty(fig, data["THEMATIC_PROJECT_COUNT"] == 0)
-
-    @app.callback(
-        Output("deterministic-temporal-structure-trend", "figure"),
-        Input("deterministic-temporal-structure-trend-metric", "value"),
-        Input("portfolio-accreditation-year-filter", "value"),
-    )
-    def update_temporal_structure_trend(metric, year_selection):
-        data = _aggregates(year_selection)
-        fig = _facet_trend_figure(
-            data["df_temporal_structure_by_year"],
-            "temporal_structure",
-            {"Cross-sectional": "#f4a261", "Longitudinal": "#6a3d9a"},
-            metric,
-            "Temporal Structure Over Time",
-        )
-        return annotate_empty(fig, data["THEMATIC_PROJECT_COUNT"] == 0)
-
-    @app.callback(
-        Output("deterministic-unit-trend", "figure"),
-        Input("deterministic-unit-trend-metric", "value"),
-        Input("portfolio-accreditation-year-filter", "value"),
-    )
-    def update_unit_trend(metric, year_selection):
-        data = _aggregates(year_selection)
-        fig = _facet_trend_figure(
-            data["df_unit_by_year"],
-            "unit_of_observation",
-            {
-                "Individual": "#2a9d8f",
-                "Household": "#e9c46a",
-                "Business": "#264653",
-                "Area": "#e76f51",
-            },
-            metric,
-            "Unit of Observation Over Time",
-        )
         return annotate_empty(fig, data["THEMATIC_PROJECT_COUNT"] == 0)
 
     @app.callback(

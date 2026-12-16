@@ -5,12 +5,13 @@ import dash_bootstrap_components as dbc
 
 from dashboard.charts.template import CHART_CONFIG
 from dashboard.components.chart_tips import chart_wrapper
+from dashboard.layout.analysis.facets import build_researcher_sector_section
 
 
 def build_institutions_tab():
     return dbc.Tab(label="Institutions", tab_id="tab-institutions", children=[
         html.P(
-            "See which research organisations are most represented through researcher affiliations, and how that changes over time.",
+            "See which research organisations are most represented through researcher affiliations, how that changes over time, and which sectors researchers come from.",
             className="section-desc",
         ),
         dbc.Row([
@@ -84,4 +85,5 @@ def build_institutions_tab():
                 width=12,
             ),
         ]),
+        build_researcher_sector_section(),
     ])

@@ -1,6 +1,6 @@
 """Callback registration dispatcher."""
 
-from dashboard.callbacks import navigation, flagship, explorer, datasets, institutions, thematic, uptake, portfolio
+from dashboard.callbacks import navigation, flagship, explorer, datasets, facets, institutions, thematic, uptake, portfolio
 
 
 def register_callbacks(app):
@@ -10,5 +10,6 @@ def register_callbacks(app):
     portfolio.register(app)
     datasets.register(app)
     institutions.register(app)
+    facets.register(app)
     thematic.register(app)
     uptake.register(app)

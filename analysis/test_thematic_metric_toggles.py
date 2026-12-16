@@ -385,23 +385,43 @@ class ThematicMetricToggleRegressionTest(unittest.TestCase):
                 style = graphs[graph_id].style or {}
                 self.assertEqual(style.get("height"), f"{expected_height}px")
 
-    def test_deterministic_facets_are_four_separate_accordion_items(self):
+    def test_deterministic_facets_sit_outside_the_thematic_tab(self):
+        # The facet charts are rule-based look-ups, so they live with the other
+        # register views; only views that cross facets with LLM domains stay
+        # in the Thematic Analysis (Experimental) tab.
+        from dashboard.layout.analysis.datasets import build_datasets_tab
+        from dashboard.layout.analysis.institutions import build_institutions_tab
         from dashboard.layout.analysis.thematic import build_thematic_tab
 
-        titles = [
-            getattr(component, "title", None)
-            for component in _walk_components(build_thematic_tab())
-            if component.__class__.__name__ == "AccordionItem"
-        ]
-        for title in [
-            "Record linkage",
-            "Researcher sector",
-            "Unit of observation",
-            "Collection method & temporal structure",
-        ]:
-            with self.subTest(title=title):
-                self.assertIn(title, titles)
-        self.assertNotIn("Record linkage & data structure", titles)
+        def graph_ids(root):
+            return {
+                component.id
+                for component in _walk_components(root)
+                if isinstance(component, dcc.Graph) and component.id
+            }
+
+        dataset_graphs = graph_ids(build_datasets_tab())
+        institution_graphs = graph_ids(build_institutions_tab())
+        thematic_graphs = graph_ids(build_thematic_tab())
+        placement = {
+            "deterministic-record-linkage-distribution": dataset_graphs,
+            "deterministic-record-linkage-trend": dataset_graphs,
+            "deterministic-unit-distribution": dataset_graphs,
+            "deterministic-unit-trend": dataset_graphs,
+            "deterministic-collection-method-distribution": dataset_graphs,
+            "deterministic-collection-method-trend": dataset_graphs,
+            "deterministic-temporal-structure-distribution": dataset_graphs,
+            "deterministic-temporal-structure-trend": dataset_graphs,
+            "deterministic-researcher-sector-distribution": institution_graphs,
+            "deterministic-researcher-sector-cooccurrence": institution_graphs,
+        }
+        for graph_id, home in placement.items():
+            with self.subTest(graph=graph_id):
+                self.assertIn(graph_id, home)
+                self.assertNotIn(graph_id, thematic_graphs)
+        for graph_id in ("deterministic-domain-linkage-map", "deterministic-domain-linkage-breakdown"):
+            with self.subTest(graph=graph_id):
+                self.assertIn(graph_id, thematic_graphs)
 
     def test_metric_callbacks_do_not_share_unrelated_toggle_state(self):
         from dashboard.app import app

@@ -3,13 +3,13 @@
 from dash import dcc, html
 import dash_bootstrap_components as dbc
 
-from dashboard.charts.template import CHART_CONFIG, CHART_HEIGHT
-from dashboard.components.chart_tips import chart_wrapper
+from dashboard.charts.template import CHART_HEIGHT
+from dashboard.layout.analysis.common import analysis_graph, metric_dropdown
+from dashboard.layout.analysis.facets import deterministic_definitions_section
 from dashboard.components.filter_controls import all_option_label
 from dashboard.components.stat_card import stat_card
 from dashboard.components.data_grid import data_grid
 from dashboard import taxonomy
-from dashboard import reference_definitions
 from dashboard.config import RELEASE_MODEL
 from dashboard.config import REGISTER_SOURCE_ICON, DERIVED_FIELD_ICON
 from dashboard.data.registry import (
@@ -41,10 +41,7 @@ DOMAIN_PURPOSE_HEIGHT = 560
 DOMAIN_LINKAGE_HEIGHT = 560
 TAG_DOMAIN_HEIGHT = 440
 DOMAIN_TREND_HEIGHT = 480
-RECORD_LINKAGE_TREND_HEIGHT = 440
 DOMAIN_LINKAGE_MAP_HEIGHT = 560
-COMPACT_DISTRIBUTION_HEIGHT = 280
-RESEARCHER_SECTOR_MATRIX_HEIGHT = 500
 
 # Enriched Register display columns that preview a longer source value. The
 # cell shows HTML the server built under the display column's id; the grid
@@ -127,36 +124,8 @@ def _md_table(layer: str) -> str:
     return "\n".join(lines)
 
 
-def _graph(graph_id: str, height: int = CHART_HEIGHT) -> html.Div:
-    """A chart wrapper with a fixed graph height that survives re-render."""
-    return chart_wrapper(
-        dcc.Graph(
-            id=graph_id,
-            config=CHART_CONFIG,
-            responsive=True,
-            style={"height": f"{height}px"},
-        ),
-        graph_id,
-        style={"minHeight": f"{height + 8}px"},
-    )
-
-
-def _metric_dropdown(dropdown_id: str) -> dbc.Row:
-    return dbc.Row([
-        dbc.Col([
-            html.Label("Metric", className="filter-label"),
-            dcc.Dropdown(
-                id=dropdown_id,
-                options=[
-                    {"label": "% of projects", "value": "pct"},
-                    {"label": "Project count", "value": "count"},
-                ],
-                value="pct",
-                clearable=False,
-                searchable=False,
-            ),
-        ], md=3),
-    ], className="mb-2 g-2")
+_graph = analysis_graph
+_metric_dropdown = metric_dropdown
 
 
 def _domain_share_dropdown(dropdown_id: str) -> dbc.Row:
@@ -207,53 +176,6 @@ def _domain_breadth_controls() -> dbc.Row:
             ),
         ], md=3),
     ], className="mb-2 g-2")
-
-
-def _definition_detail(detail: dict) -> html.Div:
-    content = detail["content"]
-    if isinstance(content, list):
-        body = html.Ul([html.Li(item) for item in content], className="mb-0")
-    else:
-        body = dcc.Markdown(content, style=_MD_STYLE)
-    return html.Div([
-        html.Strong(detail["title"]),
-        body,
-    ], className="mb-2")
-
-
-def _deterministic_facet_definition(facet: dict) -> html.Div:
-    return html.Div([
-        html.H5(facet["name"], className="mb-1"),
-        html.P([
-            html.Strong("Values: "),
-            ", ".join(facet["values"]),
-        ], className="text-muted small mb-2"),
-        dcc.Markdown(f"**Rule:** {facet['rule']}", style=_MD_STYLE),
-        html.Details([
-            html.Summary("Worked edge cases and secondary rules"),
-            html.Div(
-                [_definition_detail(detail) for detail in facet["details"]],
-                className="mt-2",
-            ),
-        ], className="mb-3"),
-    ], className="mb-3")
-
-
-def _deterministic_definitions_section() -> html.Div:
-    return html.Div([
-        html.P(
-            "These facets are derived deterministically from the register via fixed rules — "
-            "exact, reproducible, auditable. The rules below are read from "
-            "analysis/register_reference.yaml.",
-            className="section-desc",
-        ),
-        dcc.Markdown(reference_definitions.meta_principle(), style=_MD_STYLE),
-        html.Hr(),
-        *[
-            _deterministic_facet_definition(facet)
-            for facet in reference_definitions.deterministic_facets()
-        ],
-    ], className="deterministic-defs")
 
 
 _glossary_md = """
@@ -387,14 +309,6 @@ def _latent_demand_accordion_item() -> dbc.AccordionItem:
     )
 
 
-def _deterministic_intro() -> html.P:
-    return html.P(
-        "These deterministic facets are exact, reproducible lookups derived "
-        "from the register and analysis/register_reference.yaml.",
-        className="section-desc",
-    )
-
-
 def _analyses_accordion():
     return dbc.Accordion(
         [
@@ -514,50 +428,12 @@ def _analyses_accordion():
             ),
             dbc.AccordionItem(
                 [
-                    _deterministic_intro(),
-                    dbc.Row([
-                        dbc.Col(
-                            _graph(
-                                "deterministic-record-linkage-distribution",
-                                height=COMPACT_DISTRIBUTION_HEIGHT,
-                            ),
-                            lg=4,
-                            md=6,
-                        ),
-                    ], className="g-3"),
-                    _metric_dropdown("deterministic-record-linkage-trend-metric"),
-                    dbc.Row([
-                        dbc.Col([
-                            html.Label("Breakdown", className="filter-label"),
-                            dcc.Dropdown(
-                                id="deterministic-record-linkage-trend-view",
-                                options=[
-                                    {"label": "Any linked data", "value": "any"},
-                                    {"label": "Cross- vs within-domain", "value": "split"},
-                                ],
-                                value="any",
-                                clearable=False,
-                                searchable=False,
-                            ),
-                        ], md=3),
-                        dbc.Col([
-                            html.Label("Granularity", className="filter-label"),
-                            dcc.Dropdown(
-                                id="deterministic-record-linkage-trend-granularity",
-                                options=[
-                                    {"label": "Year", "value": "year"},
-                                    {"label": "Quarter", "value": "quarter"},
-                                ],
-                                value="year",
-                                clearable=False,
-                                searchable=False,
-                            ),
-                        ], md=3),
-                    ], className="mb-2 g-2"),
-                    _graph(
-                        "deterministic-record-linkage-trend",
-                        height=RECORD_LINKAGE_TREND_HEIGHT,
-                    ),
+                    dbc.Alert([
+                        html.Strong("Mixed analytical layers."),
+                        " Substantive domains are LLM-inferred (validated against trained coders, "
+                        "usable with caveats); record linkage is a deterministic look-up. The share "
+                        "of projects using linked data over time is in the Dataset Demand tab.",
+                    ], color="warning", className="mb-3"),
                     _graph(
                         "deterministic-domain-linkage-map",
                         height=DOMAIN_LINKAGE_MAP_HEIGHT,
@@ -568,80 +444,7 @@ def _analyses_accordion():
                         height=DOMAIN_LINKAGE_HEIGHT,
                     ),
                 ],
-                title="Record linkage",
-            ),
-            dbc.AccordionItem(
-                [
-                    _deterministic_intro(),
-                    dbc.Row([
-                        dbc.Col(
-                            _graph(
-                                "deterministic-researcher-sector-distribution",
-                                height=COMPACT_DISTRIBUTION_HEIGHT,
-                            ),
-                            lg=4,
-                            md=6,
-                        ),
-                    ], className="g-3"),
-                    _graph(
-                        "deterministic-researcher-sector-cooccurrence",
-                        height=RESEARCHER_SECTOR_MATRIX_HEIGHT,
-                    ),
-                ],
-                title="Researcher sector",
-            ),
-            dbc.AccordionItem(
-                [
-                    _deterministic_intro(),
-                    dbc.Row([
-                        dbc.Col(
-                            _graph(
-                                "deterministic-unit-distribution",
-                                height=COMPACT_DISTRIBUTION_HEIGHT,
-                            ),
-                            lg=4,
-                            md=6,
-                        ),
-                    ], className="g-3"),
-                    _metric_dropdown("deterministic-unit-trend-metric"),
-                    _graph("deterministic-unit-trend", height=CHART_HEIGHT),
-                ],
-                title="Unit of observation",
-            ),
-            dbc.AccordionItem(
-                [
-                    _deterministic_intro(),
-                    dbc.Row([
-                        dbc.Col(
-                            _graph(
-                                "deterministic-collection-method-distribution",
-                                height=COMPACT_DISTRIBUTION_HEIGHT,
-                            ),
-                            lg=4,
-                            md=6,
-                        ),
-                        dbc.Col(
-                            _graph(
-                                "deterministic-temporal-structure-distribution",
-                                height=COMPACT_DISTRIBUTION_HEIGHT,
-                            ),
-                            lg=4,
-                            md=6,
-                        ),
-                    ], className="g-3"),
-                    html.P(
-                        "These trends recompute each year's share from the per-project facets. "
-                        "Multi-count: a project using both survey and administrative data "
-                        "counts in both lines (likewise for temporal structure), so shares "
-                        "can sum past 100%.",
-                        className="section-desc mt-3",
-                    ),
-                    _metric_dropdown("deterministic-collection-method-trend-metric"),
-                    _graph("deterministic-collection-method-trend", height=CHART_HEIGHT),
-                    _metric_dropdown("deterministic-temporal-structure-trend-metric"),
-                    _graph("deterministic-temporal-structure-trend", height=CHART_HEIGHT),
-                ],
-                title="Collection method & temporal structure",
+                title="Record linkage by domain",
             ),
             _latent_demand_accordion_item(),
             dbc.AccordionItem(
@@ -908,10 +711,7 @@ def build_thematic_tab():
             # Caveat banner
             dbc.Alert([
                 html.Strong("Enrichment scope"),
-                " — This section combines deterministic facets and LLM classifications. ",
-                html.Strong("Deterministic facets"),
-                " (record linkage, collection method, temporal structure, unit, and researcher sector) "
-                "are controlled-vocabulary lookups: rule-based and reproducible. ",
+                " — This tab shows LLM classifications. ",
                 html.Strong("LLM classifications"),
                 " (substantive domain, analytical purpose, and cross-cutting tags) are outputs of "
                 # The model recorded in the live run's metadata, as on the About page.
@@ -920,7 +720,11 @@ def build_thematic_tab():
                 "structured adjudication; purpose labels should be treated with caution. "
                 "Labels are not verified facts about each project: every classified project can be checked "
                 "against its register entry in the Project Explorer. Projects accredited after the validation "
-                "snapshot are classified the same way but were not part of the study.",
+                "snapshot are classified the same way but were not part of the study. ",
+                html.Strong("Deterministic facets"),
+                " (record linkage, collection method, temporal structure, unit, and researcher sector) "
+                "are rule-based, reproducible look-ups. They appear here only in the Enriched Register "
+                "and alongside domains; their own charts are in the Dataset Demand and Institutions tabs.",
             ], color="warning", className="mb-3 mt-2"),
 
             # Summary stats
@@ -952,7 +756,7 @@ def build_thematic_tab():
                     title="Classification definitions",
                 ),
                 dbc.AccordionItem(
-                    _deterministic_definitions_section(),
+                    deterministic_definitions_section(),
                     title="Deterministic facet definitions",
                 ),
                 dbc.AccordionItem(

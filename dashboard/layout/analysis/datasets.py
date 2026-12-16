@@ -6,6 +6,10 @@ import dash_bootstrap_components as dbc
 from dashboard.charts.template import CHART_CONFIG
 from dashboard.components.chart_tips import chart_wrapper
 from dashboard.data.registry import _ALL_PROVIDER_OPTIONS
+from dashboard.layout.analysis.facets import (
+    build_dataset_properties_section,
+    build_record_linkage_section,
+)
 from dashboard.layout.analysis.uptake import build_linked_data_uptake_section
 
 
@@ -97,5 +101,7 @@ def build_datasets_tab():
                 md=5,
             ),
         ]),
+        build_record_linkage_section(),
         build_linked_data_uptake_section(),
+        build_dataset_properties_section(),
     ])
