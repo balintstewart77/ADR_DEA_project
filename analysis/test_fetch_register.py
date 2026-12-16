@@ -38,6 +38,7 @@ RESEARCHERS_JUNE = (
     "https://uksa.statisticsauthority.gov.uk/wp-content/uploads/2026/06/"
     "01-06-2026-UKSA-Accredited-Researchers-Report.xlsx"
 )
+ORIGINAL_JUNE_RAW_SHA256 = "4f3851544846059c15b4df4dadc63b33079ca47a07e4eae41e98d5ddb3e452a3"
 REPUBLISHED_JUNE_RAW_SHA256 = (
     "33c8ba2abd2085a28b2e5ca5ba2913398c6edb96f59f31331e5c125c96661014"
 )
@@ -160,8 +161,9 @@ def _copy_republished_june_manifest(source_data: str, target_data: str) -> str:
     if len(matches) != 1:
         raise AssertionError("Expected exactly one republished June fixture snapshot")
     snapshot = matches[0]
-    frozen_snapshot_id = manifest["pointers"]["frozen_validation_snapshot"]["snapshot_id"]
-    retained_snapshot_ids = {frozen_snapshot_id, snapshot["snapshot_id"]}
+    # Keep the original 1 June workbook alongside its republication.
+    original_snapshot_id = f"sha256:{ORIGINAL_JUNE_RAW_SHA256}"
+    retained_snapshot_ids = {original_snapshot_id, snapshot["snapshot_id"]}
     manifest["content_snapshots"] = [
         item
         for item in manifest["content_snapshots"]
