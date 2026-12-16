@@ -1,5 +1,6 @@
-# Optional dependencies for Anthropic-powered title/theme analysis scripts.
--r requirements-analysis.txt
+# Dependencies for classification runs (analysis/llm_theme_analysis_v3.py,
+# refresh_pipeline --classify).
+-r requirements-dashboard.txt
 anthropic
 pydantic
 PyYAML
