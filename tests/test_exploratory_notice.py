@@ -118,6 +118,9 @@ def test_about_tab_separates_the_two_layers_and_cites_the_study():
         "What is population data used for?",
     ):
         assert claim in text, f"About tab is missing: {claim!r}"
+    # The deterministic facets moved out of Thematic Analysis.
+    assert "facets of Thematic Analysis" not in text
+    assert "researcher sector facet" in text
     # The journal is not named while the manuscript is under review.
     assert "International Journal of Population Data Science" not in text
     assert "IJPDS" not in text
