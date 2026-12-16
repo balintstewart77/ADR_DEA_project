@@ -107,7 +107,7 @@ def test_about_tab_separates_the_two_layers_and_cites_the_study():
         "not produced, endorsed or",
         "three trained coders",
         "150 register entries",
-        "International Journal of Population Data Science",
+        "Manuscript submitted for publication.",
         "10.17605/OSF.IO/8SN2J",
         RELEASE_MODEL,
         RELEASE_MODEL_DISPLAY,
@@ -118,6 +118,9 @@ def test_about_tab_separates_the_two_layers_and_cites_the_study():
         "What is population data used for?",
     ):
         assert claim in text, f"About tab is missing: {claim!r}"
+    # The journal is not named while the manuscript is under review.
+    assert "International Journal of Population Data Science" not in text
+    assert "IJPDS" not in text
 
 
 def test_about_tab_dates_are_read_from_the_recorded_run_not_written_down():

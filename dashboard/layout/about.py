@@ -81,8 +81,7 @@ examined.
 Validation study: Stewart B, Kan L, Stalker-Firth C, Stewart C, Lam J. What is
 population data used for? Validating large language model classification of the
 UK Digital Economy Act research register against trained coders. Manuscript
-submitted to the *International Journal of Population Data Science* (no DOI
-yet).
+submitted for publication.
 
 Preregistration: Stewart B, Lam J. Validation protocol for LLM-assisted
 classification of the DEA accredited research projects register. OSF
